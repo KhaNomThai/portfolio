@@ -9,7 +9,8 @@ Personal portfolio and resume of **Kulachart Parnduangkeaw**, a Computer Enginee
 ## Highlights
 
 - **Shared content.** The website and PDF CV use [`src/data.ts`](src/data.ts). Regenerate the CV after content edits. CI checks the source HTML and PDF checksums.
-- **Design system.** A "lab notebook" look built on design tokens in [`src/styles/tokens.css`](src/styles/tokens.css), with light and dark themes. [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) explains every token and the rules for using them.
+- **Design system.** Evolved into the **Living Atelier Monograph** aesthetic (warm archival cotton light mode & deep obsidian dark mode) built on design tokens in [`src/styles/tokens.css`](src/styles/tokens.css) and CSS utilities in [`src/index.css`](src/index.css) (`paper-grain` radial warmth, `scroll-progress-bar`, `archival-frame`, `btn-sheen`, `dl-icon-slide`, `kbd-cap`). [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) explains every token and the rules for using them.
+- **Interactive canvas & track lens.** `HeroTrackLens` switches across ML / DL, Data, and Full-Stack tracks right in the hero, paired with `NeuralManifoldCanvas` (a zero-dependency HTML5 2D latent-space constellation lazy-loaded on idle desktop `lg+` viewports) and `PointerAura` (a GPU-composited cursor aura for fine pointers).
 - **Interactive projects.** Filter projects by category or technology. In the skills graph, hover to preview connections or select a skill to open its evidence and filter projects.
 - **Project pages.** Every project has its own page at `/projects/<id>` with the approach and how it works, plus technical decisions and screenshots or photos where available. The build writes and checks each page’s title, description, canonical URL and Open Graph tags. The browser loads the interactive Explore view when a project opens.
 - **⌘K command palette.** Jump to any section, copy the email, download the CV, or open GitHub/LinkedIn from the keyboard.
@@ -19,12 +20,12 @@ Personal portfolio and resume of **Kulachart Parnduangkeaw**, a Computer Enginee
   - Screen-reader hints for links that open a new tab
   - Contrast checks for key text, controls and focus rings in both themes
   - Full `prefers-reduced-motion` support
-- **Light on motion.** All text is readable at once except the hero name, which writes itself in about a second (screen readers get the full name immediately). Decorative effects are mostly CSS (scroll-driven where the browser supports it) and only change properties that don't affect layout (transform, opacity, filter, backgrounds and drawn strokes), so nothing shifts. Framer Motion loads through `LazyMotion` after the first render and only animates things that follow a click (toast, project filter, hero track lens, skill views); fade-ins are CSS, so content stays visible even if that chunk fails to load.
+- **Light on motion.** All text is readable at once except the hero name, which writes itself in about a second (screen readers get the full name immediately). Decorative effects are mostly CSS (scroll-driven where the browser supports it) and only animate layout-safe properties (transform, opacity, filter, backgrounds and drawn strokes), so nothing shifts. `NeuralManifoldCanvas` pauses when off-screen or in hidden tabs and draws a static frame under `prefers-reduced-motion`; `PointerAura` stops its `rAF` loop when idle; primary CTAs use GPU-only `btn-sheen` and `dl-icon-slide` without layout shifts; Framer Motion loads through `LazyMotion` after the first render and only animates things that follow a click (toast, project filter, hero track lens, skill views); fade-ins are CSS, so content stays visible even if that chunk fails to load.
 - **Share-ready.** The build includes Open Graph previews, JSON-LD, a sitemap and `robots.txt`. Projects with a lead screenshot have their own social preview. The HTML summary, contact links and CV stay available if the app cannot start.
 
 ## Tech stack
 
-React 19 · TypeScript · Vite 8 · Tailwind CSS v4 with design tokens · Framer Motion · Newsreader and IBM Plex Sans (self-hosted)
+React 19 · TypeScript · Vite 8 · Tailwind CSS v4 with design tokens · Framer Motion · HTML5 2D Canvas (0 added npm dependencies) · Newsreader and IBM Plex Sans (self-hosted)
 
 ## Getting started
 
@@ -83,14 +84,14 @@ src/
 │   ├── skillFamilies.ts    # skill → family (ML / DL, Data, Full-stack, Languages)
 │   └── skillLogos.ts       # brand logo paths from Simple Icons, loaded as a separate chunk
 ├── sections/               # Hero, Projects, Experience, Skills, Education, Contact
-├── components/             # Navbar, CommandPalette, ProjectPage, LabFigure, Lightbox, MediaImage, Toast, …
+├── components/             # NeuralManifoldCanvas, PointerAura, Section, Navbar, CommandPalette, ProjectPage, LabFigure, Lightbox, MediaImage, Toast, …
 ├── lib/                    # hooks and helpers: theme, router, scroll-spy, clipboard, highlighter, …
 ├── types/                  # type declarations (CSS custom properties in `style`)
 └── assets/                 # generated CV, images/ (profile, experience, projects) and videos/
 scripts/                    # CV PDF, og:image, photo and screenshot generators, token, data and build checks
 tests/portfolio.spec.ts     # smoke tests against the built site
 vite.config.ts              # static project pages, social images and font preload
-design/logo/                # source files of the Serif K. logo
+design/                     # Serif K. logo sources (logo/) and redesign v2 report
 DESIGN_SYSTEM.md            # what every token means and how to use it
 ```
 
