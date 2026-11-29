@@ -115,23 +115,27 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
         </nav>
 
         <div className="flex items-center gap-1.5">
+          {/* ปุ่ม Command Palette: มือถือเป็นปุ่มไอคอน 44px จอ md ขึ้นไปเป็นแคปซูลค้นหาพร้อมแป้นคีย์ลัดแบบ tactile (ยังคงพื้นที่กด 44px ด้วย ::after) */}
           <button
             type="button"
             onClick={onOpenPalette}
             aria-keyshortcuts="Meta+K Control+K"
-            className={`${ICON_BUTTON} md:w-auto md:gap-2 md:border md:border-rule md:bg-surface/75 md:px-2.5 md:hover:border-stroke`}
+            className="group relative flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) hover:bg-surface-alt/70 hover:text-ink md:h-10 md:w-auto md:gap-2.5 md:border md:border-rule md:bg-surface/85 md:pl-3.5 md:pr-2 md:hover:border-pen/50 md:hover:bg-surface md:hover:shadow-elevated after:absolute after:inset-x-0 after:top-1/2 after:h-(--target-min) after:-translate-y-1/2"
           >
-            <SearchIcon className="size-5 md:size-4" />
+            <SearchIcon className="size-5 text-ink-muted transition-colors duration-(--duration-fast) group-hover:text-pen md:size-4" />
+            <span aria-hidden="true" className="hidden type-small text-ink-muted transition-colors duration-(--duration-fast) group-hover:text-ink md:inline">
+              Search…
+            </span>
             <kbd
               aria-hidden="true"
-              className="hidden rounded-tag border border-rule bg-surface-alt/80 px-1.5 py-0.5 type-caption font-semibold text-ink-muted md:inline-block"
+              className="kbd-cap hidden rounded-full border border-rule bg-surface-alt px-2 py-0.5 type-caption font-semibold text-ink-muted transition-colors duration-(--duration-fast) group-hover:border-pen/30 group-hover:text-ink md:inline-flex md:items-center"
             >
               {PALETTE_SHORTCUT}
             </kbd>
             <span className="sr-only">Search and quick actions ({PALETTE_SHORTCUT})</span>
           </button>
           {/* toggle button: aria-pressed บอกสถานะ ส่วนชื่อปุ่มคงที่ ("Dark theme") ตามแนวทาง WAI-ARIA */}
-          <button type="button" onClick={toggleTheme} aria-pressed={dark} className={ICON_BUTTON}>
+          <button type="button" onClick={toggleTheme} aria-pressed={dark} className={`${ICON_BUTTON} rounded-full`}>
             {dark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
             <span className="sr-only">Dark theme</span>
           </button>
