@@ -406,11 +406,15 @@
 
 /* บัตรคำเอียงตามเมาส์ (มุมจาก useCardTilt) พร้อม spotlight ตามเคอร์เซอร์สองชั้น อยู่หลังข้อความด้วย isolate + z-index
    ::before = แสงจาง ๆ บนพื้นการ์ด, ::after = ขอบที่สว่างขึ้นเฉพาะช่วงใกล้เคอร์เซอร์ (mask เหลือแค่ขอบ 1px)
-   ตำแหน่งแสงมาจาก CSS variable ที่ useCardTilt เขียนทีละเฟรม จึงไม่ทำให้ React render ใหม่ตอนขยับเมาส์
-   สีแสงคือ --color-glow: โหมดสว่างแทบไม่เห็น (บัตรขาวบนกระดาษ) โหมดมืดเห็นชัดแบบไฟฉายส่องบัตร */
+   อัปเกรด Living Atelier Monograph: เพิ่มขอบหมึกไล่สี pen → margin และยกเงา elevated เบา ๆ ตอนชี้
+   ตำแหน่งแสงมาจาก CSS variable ที่ useCardTilt เขียนทีละเฟรม จึงไม่ทำให้ React render ใหม่ตอนขยับเมาส์ */
 @utility card-tilt {
   isolation: isolate;
   transform: perspective(60rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
   &::before,
   &::after {
     content: "";
@@ -423,24 +427,36 @@
   }
   &::before {
     inset: 0;
-    /* ครึ่งเดียวของ glow: แสงเต็มค่าทำให้ ink-muted และลิงก์ในกล่อง lab ใต้เคอร์เซอร์ต่ำกว่า 4.5:1 ในโหมดมืด */
+    /* คงความเข้มแสงไม่เกิน 65% ของ glow เพื่อรักษาอัตราส่วนคอนทราสต์ ≥ 4.5:1 ในโหมดมืด */
     background: radial-gradient(
-      circle 16rem at var(--spot-x, 50%) var(--spot-y, 50%),
-      color-mix(in srgb, var(--color-glow) 55%, transparent),
-      transparent
+      circle 17rem at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--color-glow) 65%, transparent),
+      transparent 72%
     );
   }
   &::after {
     inset: -1px;
     padding: 1px;
-    background: radial-gradient(circle 12rem at var(--spot-x, 50%) var(--spot-y, 50%), var(--color-pen), transparent);
+    background: radial-gradient(
+      circle 13rem at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--color-pen),
+      color-mix(in srgb, var(--color-margin) 45%, transparent) 55%,
+      transparent
+    );
     mask:
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
   }
+  &[data-tilt] {
+    will-change: transform;
+  }
   &[data-tilt]::before,
   &[data-tilt]::after {
     opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -831,6 +847,98 @@ html[data-blueprint] body {
   }
 }
 
+/* ผิวกระดาษ archival cotton บางเบา (noise SVG): ความทึบ ≤ 0.025 อยู่เหนือพื้นหลังและใต้เนื้อหาด้วย isolation + z-index -1 */
+@utility paper-grain {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 160px 160px;
+  }
+}
+
+/* แถบความคืบหน้าการอ่านบนขอบบนของหน้าต่าง (2px): ขับเคลื่อนด้วย CSS scroll(root) โดยไม่ใช้ JS */
+@utility scroll-progress-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  z-index: 55;
+  display: none;
+  pointer-events: none;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--color-pen), var(--color-margin));
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      display: block;
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* แสงบรรยากาศจาง ๆ ด้านหลัง hero: ใช้ glow และ glow-warm จึงปรับตามโหมดสว่าง/มืดอัตโนมัติ */
+@utility hero-aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 48% at 16% 12%, var(--color-glow), transparent 72%),
+    radial-gradient(ellipse 42% 44% at 84% 26%, var(--color-glow-warm), transparent 74%);
+}
+
+/* มุมกรอบแบบงานพิมพ์ (crop marks 4 มุม): ใช้ linear-gradient เพื่อไม่ชนกับ ::before/::after และไม่กระทบ layout */
+@utility archival-frame {
+  background-image:
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke)),
+    linear-gradient(var(--color-stroke), var(--color-stroke));
+  background-size:
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px;
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+  background-repeat: no-repeat;
+}
+
+/* แสงออร่าตามเคอร์เซอร์ (PointerAura.tsx): เลื่อนด้วย transform3d บน GPU เฉพาะ pointer: fine และไม่ลด motion */
+@utility pointer-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22rem;
+  height: 22rem;
+  margin: -11rem 0 0 -11rem;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--color-glow) 0%, var(--color-glow-warm) 42%, transparent 72%);
+  opacity: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  transition: opacity var(--duration-base) var(--ease-out);
+  will-change: transform, opacity;
+  display: none;
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    display: block;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -889,6 +997,12 @@ html[data-blueprint] body {
   .stamp-in {
     animation: none !important;
   }
+  .paper-grain::before,
+  .hero-aurora,
+  .scroll-progress-bar,
+  .pointer-aura {
+    display: none !important;
+  }
   #root * {
     color: black !important;
     background: transparent !important;
@@ -902,7 +1016,7 @@ html[data-blueprint] body {
   }
   :root {
     color-scheme: light; /* Chrome ทาขอบ @page ตาม color-scheme: โหมดมืดจะได้กรอบดำรอบทุกแผ่น */
-    --color-rule: #d5dce6;
+    --color-rule: #d9d2c5;
     --color-paper: white;
   }
   /* ปากกาเน้นพิมพ์ขาวดำไม่ออก จึงเปลี่ยนเป็นตัวหนา */

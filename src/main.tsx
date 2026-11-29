@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { LazyMotion, MotionConfig } from "framer-motion";
 // Newsreader แบบมีแกน optical size: ตัวใหญ่ (ชื่อใน hero) ได้รูปตัวที่ออกแบบมาสำหรับขนาดนั้น คมและแน่นกว่า
 import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/ibm-plex-sans";
 // ก่อน App: theme.ts อ่าน token --color-paper ตอน import
 import "./index.css";
