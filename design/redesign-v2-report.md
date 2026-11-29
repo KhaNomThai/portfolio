@@ -219,12 +219,12 @@ fa41717 Establish Living Atelier Monograph design system and tokens
 
 ### 5. Merge Commit & คำสั่ง Revert
 
-- **Merge Commit บน `main`**: `[รอเติม merge commit hash หลัง merge เข้า main]` (สร้างจาก `git merge --no-ff redesign-v2`; rollback tag ก่อน merge คือ `pre-redesign-v2` ที่ `b034431`)
+- **Merge Commit บน `main`**: `5c1a9a0747f6f8bd334a61da03953eaa03bc240f` (`5c1a9a0`, สร้างจาก `git merge --no-ff redesign-v2`; rollback tag ก่อน merge คือ `pre-redesign-v2` ที่ `b034431`)
 - **คำสั่ง Revert หากต้องการย้อนกลับหลัง push `main`**:
 
 ```bash
 # กรณีสร้าง commit ย้อนกลับอย่างปลอดภัยบน main (แนะนำ ไม่เขียน history ใหม่)
-git checkout main && git revert -m 1 <merge-commit-hash>
+git checkout main && git revert -m 1 5c1a9a0747f6f8bd334a61da03953eaa03bc240f && git push origin main
 
 # หรือดู diff / กู้ไฟล์จากสถานะก่อน redesign-v2 ผ่าน tag pre-redesign-v2
 git diff pre-redesign-v2..main
