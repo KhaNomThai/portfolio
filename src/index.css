@@ -822,7 +822,7 @@ html[data-blueprint] body {
     var(--grid-size) var(--grid-size);
 }
 
-/* เส้นเชื่อมกลุ่มและจุดข้อมูลใน Hero (HeroDecisionCanvas บนพื้นหลัง และแผนภาพย่อ TrackClusterMini ใน HeroTrackLens):
+/* เส้นเชื่อมกลุ่มและจุดข้อมูลในแผนภาพย่อ TrackClusterMini (HeroTrackLens):
    เมื่อกดสลับสายงาน เส้นเชื่อมวาดวิ่งทีละช่วง (draw-stroke) จุดของสายงานขยายตัว และปล่อยวงแหวนเรืองแสง 1 รอบ */
 @utility cluster-edge {
   fill: none;
