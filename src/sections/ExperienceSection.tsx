@@ -250,10 +250,10 @@ function FieldPhotos() {
                       )}
                     </span>
                     <span className="mt-3 flex items-baseline justify-between gap-2">
-                      <span aria-hidden="true" className="font-serif italic type-caption tabular-nums text-margin">
+                      <span aria-hidden="true" className="shrink-0 whitespace-nowrap font-serif italic type-caption tabular-nums text-margin">
                         Fig. {fig}
                       </span>
-                      <span className="type-caption text-ink-muted">{photo.role}</span>
+                      <span className="text-right type-caption text-ink-muted">{photo.role}</span>
                     </span>
                     <span className="mt-1 block type-small font-medium text-ink">{photo.caption}</span>
                   </button>
