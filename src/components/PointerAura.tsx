@@ -97,8 +97,13 @@ export default function PointerAura() {
       if (!media.matches) hide();
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) hide();
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", hide);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("blur", hide);
     media.addEventListener("change", onMediaChange);
 
@@ -106,6 +111,7 @@ export default function PointerAura() {
       stopLoop();
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", hide);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("blur", hide);
       media.removeEventListener("change", onMediaChange);
     };

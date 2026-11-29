@@ -12,9 +12,9 @@ import { CloseIcon, DownloadIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from
 /** ค่าคงที่ระดับ module → observer ของ scroll-spy ไม่ถูกสร้างใหม่ทุก render */
 const SPY_IDS = [TOP_ID, ...SECTIONS.map((s) => s.id)];
 
-/** ปุ่มไอคอนในแถบบน: 44×44px ตาม --target-min กดง่ายบนจอสัมผัส */
-const ICON_BUTTON =
-  "btn-icon flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-ink";
+/** ปุ่มไอคอนในแถบบน: 44×44px ตาม --target-min กดง่ายบนจอสัมผัส (กำหนดความโค้งแยกตามปุ่ม) */
+const ICON_BUTTON_BASE =
+  "btn-icon flex size-11 shrink-0 items-center justify-center text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-ink";
 
 export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const [scrolled, setScrolled] = useState(false);
@@ -57,6 +57,8 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
   const dark = theme === "dark";
   const logoClicks = useRef({ count: 0, timer: 0 });
 
+  useEffect(() => () => window.clearTimeout(logoClicks.current.timer), []);
+
   const handleLogoClick = () => {
     closeMenu();
     window.clearTimeout(logoClicks.current.timer);
@@ -73,11 +75,12 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
 
   return (
     // ด้านบนสุดโปร่งให้เห็นกราฟและ Aurora หลัง Hero พอเลื่อนลงจึงลอยเป็นแถบกระจกฝ้า (floating dock) บนจอ lg+ และเต็มความกว้างบนจอเล็ก
+    // ใช้ translate แทน margin เพื่อให้เลื่อนด้วย GPU โดยไม่คำนวณ layout ใหม่ทุกจังหวะเลื่อน
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-[margin,background-color,border-color,box-shadow,border-radius] duration-(--duration-base) ease-out motion-reduce:transition-none lg:mx-auto lg:max-w-page lg:border print:hidden ${
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[translate,background-color,border-color,box-shadow,border-radius] duration-(--duration-base) ease-out motion-reduce:transition-none lg:mx-auto lg:max-w-page lg:border print:hidden ${
         solid
-          ? "border-rule bg-glass shadow-elevated backdrop-blur-md backdrop-saturate-150 lg:mt-3 lg:rounded-panel"
+          ? "border-rule bg-glass shadow-elevated backdrop-blur-md backdrop-saturate-150 lg:translate-y-3 lg:rounded-panel"
           : "border-transparent"
       }`}
     >
@@ -135,7 +138,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
             <span className="sr-only">Search and quick actions ({PALETTE_SHORTCUT})</span>
           </button>
           {/* toggle button: aria-pressed บอกสถานะ ส่วนชื่อปุ่มคงที่ ("Dark theme") ตามแนวทาง WAI-ARIA */}
-          <button type="button" onClick={toggleTheme} aria-pressed={dark} className={`${ICON_BUTTON} rounded-full`}>
+          <button type="button" onClick={toggleTheme} aria-pressed={dark} className={`${ICON_BUTTON_BASE} rounded-full`}>
             {dark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
             <span className="sr-only">Dark theme</span>
           </button>
@@ -157,7 +160,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className={`${ICON_BUTTON} lg:hidden`}
+            className={`${ICON_BUTTON_BASE} rounded-control lg:hidden`}
           >
             {menuOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
             <span className="sr-only">Menu</span>

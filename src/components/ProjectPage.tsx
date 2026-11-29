@@ -93,7 +93,8 @@ export default function ProjectPage() {
       onKeyDown={(e) => {
         const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
         if (!step || !project || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        const target = e.target as Element;
+        if (!(e.target instanceof Element)) return;
+        const target = e.target;
         if (target.closest("dialog") !== e.currentTarget) return;
         if (target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
         e.preventDefault();

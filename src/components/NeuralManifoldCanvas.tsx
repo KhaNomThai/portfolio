@@ -454,7 +454,9 @@ export default function NeuralManifoldCanvas({
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
-        isVisible = entries.some((entry) => entry.isIntersecting);
+        const latest = entries.at(-1);
+        if (!latest) return;
+        isVisible = latest.isIntersecting;
         syncLoop();
       },
       { threshold: 0 }
@@ -503,6 +505,9 @@ export default function NeuralManifoldCanvas({
       reducedQuery.removeEventListener("change", syncLoop);
       section?.removeEventListener("pointermove", onPointerMove);
       section?.removeEventListener("pointerleave", onPointerLeave);
+      // คืนหน่วยความจำ GPU buffer ทันทีเมื่อย่อจอจนถอด canvas ออก
+      canvas.width = 0;
+      canvas.height = 0;
     };
   }, []);
 
