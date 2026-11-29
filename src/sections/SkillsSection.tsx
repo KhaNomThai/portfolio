@@ -63,7 +63,7 @@ export default function SkillsSection() {
             ? "Open a skill to see where it was used."
             : "Select a skill to see which projects use it."}
         </p>
-        <div role="group" aria-label="Skills view" className="flex shrink-0 rounded-control border border-stroke bg-surface p-0.5">
+        <div role="group" aria-label="Skills view" className="flex shrink-0 rounded-control border border-stroke bg-surface-alt/70 p-0.5 shadow-elevated">
           {(
             [
               { id: "index", label: "Index", Icon: ListViewIcon },
@@ -89,16 +89,30 @@ export default function SkillsSection() {
           {view === "graph" ? (
             <SkillConnectionGraph onSelectSkill={showProjects} />
           ) : (
-            <div className="grid gap-x-12 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {skillGroups.map((group) => {
                 const family = groupFamily(group);
                 return (
-                  <div key={group.title} className={`reveal ${group.title === TALLEST ? "md:row-span-2" : ""}`}>
-                    <h3 className="flex items-center gap-2 border-b border-margin pb-2 type-title text-ink">
-                      {family && <SkillMarker family={family} className="size-3" />}
-                      {group.title}
+                  <div
+                    key={group.title}
+                    className={`reveal surface-sheen relative overflow-hidden rounded-panel border border-rule bg-surface p-6 shadow-elevated ${group.title === TALLEST ? "md:row-span-2" : ""}`}
+                  >
+                    {/* ลายน้ำสัญลักษณ์หมวดจาง ๆ มุมขวาบนของแผงดัชนี (ตกแต่งเท่านั้น) */}
+                    {family && (
+                      <span aria-hidden="true" className="pointer-events-none absolute -top-4 -right-4 opacity-5">
+                        <SkillMarker family={family} className="size-28!" />
+                      </span>
+                    )}
+                    <h3 className="relative flex items-center justify-between gap-2 border-b border-margin pb-3 type-title text-ink">
+                      <span className="flex items-center gap-2.5">
+                        {family && <SkillMarker family={family} className="size-3" />}
+                        {group.title}
+                      </span>
+                      <span aria-hidden="true" className="type-caption tabular-nums text-ink-muted">
+                        {group.skills.length}
+                      </span>
                     </h3>
-                    <ul className="mt-2">
+                    <ul className="relative mt-2">
                       {group.skills.map((skill) => (
                         <li key={skill.name}>
                           {/* กลุ่มที่ทุก skill อยู่หมวดเดียวกันไม่ต้องใส่สัญลักษณ์ซ้ำทุกแถว */}
@@ -142,7 +156,7 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
   const projY = (i: number) => ((i + 0.5) / projects.length) * svgHeight;
 
   return (
-    <div className="rounded-card border border-rule bg-surface p-6">
+    <div className="surface-sheen rounded-panel border border-rule bg-surface p-6 shadow-elevated md:p-7">
       {/* จอเล็กให้เปลี่ยนทักษะจากช่องเดียว เพื่อให้เห็นหลักฐานได้ทันทีใต้ตัวเลือก */}
       <label className="grid gap-2 type-label text-ink lg:hidden">
         Skill
@@ -176,12 +190,12 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
                   aria-pressed={selected}
                   onPointerEnter={(e) => e.pointerType === "mouse" && setPreviewSkill(skill.name)}
                   onClick={() => selectSkill(skill.name)}
-                  className={`flex min-h-8 w-full items-center justify-between gap-2 rounded-control border px-2.5 py-1 text-left type-small transition-colors duration-(--duration-fast) ${
+                  className={`group flex min-h-8 w-full items-center justify-between gap-2 rounded-control border px-2.5 py-1 text-left type-small transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ${
                     selected
-                      ? "border-pen bg-pen text-on-pen"
+                      ? "border-pen bg-pen text-on-pen shadow-elevated ring-2 ring-glow"
                       : previewed
-                        ? "border-pen bg-paper text-pen"
-                        : "border-rule bg-paper text-ink hover:border-pen hover:text-pen"
+                        ? "border-pen bg-surface-alt text-pen"
+                        : "border-rule bg-paper/75 text-ink hover:border-pen hover:bg-surface hover:text-pen"
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -196,16 +210,16 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
           })}
         </ul>
 
-        {/* คอลัมน์กลาง (เฉพาะจอ lg): เส้นเชื่อม SVG Bezier ระหว่าง Skill กับ Project */}
+        {/* คอลัมน์กลาง (เฉพาะจอ lg): เส้นเชื่อม SVG Bezier ระหว่าง Skill กับ Project — วาดเส้นจางก่อน แล้วทับด้วยเส้นที่เรืองแสงทีหลัง */}
         <svg
           aria-hidden="true"
           viewBox={`0 0 160 ${svgHeight}`}
           preserveAspectRatio="none"
-          className="pointer-events-none h-full w-40"
+          className="pointer-events-none h-full w-40 overflow-visible"
         >
           {LINKED_SKILLS.map((skill, si) => {
+            if (skill.name === activeSkill) return null;
             const y1 = skillY(si);
-            const isSelected = skill.name === activeSkill;
             return projects.map((proj, pi) => {
               if (!proj.tags.includes(skill.name)) return null;
               const y2 = projY(pi);
@@ -214,10 +228,30 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
                   key={`${skill.name}-${proj.id}`}
                   d={`M 0 ${y1} C 80 ${y1}, 80 ${y2}, 160 ${y2}`}
                   fill="none"
-                  className={isSelected ? "stroke-pen" : "stroke-rule"}
-                  strokeWidth={isSelected ? 2.25 : 1}
-                  opacity={isSelected ? 1 : 0.45}
+                  className="stroke-rule"
+                  strokeWidth={1}
+                  opacity={0.4}
                 />
+              );
+            });
+          })}
+          {LINKED_SKILLS.map((skill, si) => {
+            if (skill.name !== activeSkill) return null;
+            const y1 = skillY(si);
+            return projects.map((proj, pi) => {
+              if (!proj.tags.includes(skill.name)) return null;
+              const y2 = projY(pi);
+              return (
+                <g key={`active-${skill.name}-${proj.id}`} className="[filter:drop-shadow(0_0_4px_var(--color-glow))]">
+                  <path
+                    d={`M 0 ${y1} C 80 ${y1}, 80 ${y2}, 160 ${y2}`}
+                    fill="none"
+                    className="stroke-pen"
+                    strokeWidth={2.5}
+                  />
+                  <circle cx={2} cy={y1} r={2.5} className="fill-pen" />
+                  <circle cx={158} cy={y2} r={2.5} className="fill-pen" />
+                </g>
               );
             });
           })}
@@ -232,9 +266,9 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
                 <a
                   href={projectPath(proj.id)}
                   onClick={onRouteClick}
-                  className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 py-1.5 type-small transition-colors duration-(--duration-fast) ${
+                  className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 py-1.5 type-small transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ${
                     linked
-                      ? "border-pen bg-paper font-semibold text-ink hover:text-pen"
+                      ? "border-pen/70 bg-paper font-semibold text-ink shadow-elevated ring-2 ring-glow hover:border-pen hover:text-pen"
                       : // ไม่ใช้ opacity: ยังเป็นลิงก์ที่กดได้ ข้อความต้องผ่าน 4.5:1 จึงจางแค่ขอบกับพื้น
                         "border-rule bg-transparent text-ink-muted hover:border-pen hover:text-pen"
                   }`}
@@ -249,7 +283,7 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
       </div>
 
       {/* คงหลักฐานและปลายทางของ Filter ไว้ เมื่อเมาส์ผ่านทักษะอื่นตอนเลื่อนหน้าหรือย้าย focus */}
-      <div id={evidenceId} className="mt-4 border-t border-rule pt-4 lg:mt-6">
+      <div id={evidenceId} className="mt-6 rounded-card border border-rule bg-surface-alt/55 p-4 md:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="type-label text-ink">
             <span className="text-pen">{selectedSkill}</span> · Used in {count} {count === 1 ? "project" : "projects"}
@@ -264,7 +298,7 @@ function SkillConnectionGraph({ onSelectSkill }: { onSelectSkill: (name: string)
         </div>
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
           {matchedProjects.map((project) => (
-            <li key={project.id} className="rounded-control border border-rule bg-paper p-3">
+            <li key={project.id} className="rounded-control border border-rule bg-surface p-3.5 shadow-elevated">
               <a
                 href={projectPath(project.id)}
                 onClick={onRouteClick}
@@ -346,12 +380,12 @@ function SkillRow({ skill, showMarker, onSelect }: { skill: Skill; showMarker: b
       <div
         id={panelId}
         hidden={!open}
-        className={`border-t border-dotted border-rule pb-3 ${showMarker && family ? "ml-[calc(var(--key-size)+3rem)]" : "ml-9"}`}
+        className={`pb-3 ${showMarker && family ? "ml-[calc(var(--key-size)+3rem)]" : "ml-9"}`}
       >
-        {/* ความสูงเปลี่ยนทันที เนื้อหาข้างในจางขึ้นมา (rise-in ใน index.css) */}
-        <div className="rise-in pt-3">
+        {/* ความสูงเปลี่ยนทันที เนื้อหาข้างในจางขึ้นมา (rise-in ใน index.css) อยู่ในถาด surface-alt ให้แยกจากรายชื่อชัดเจน */}
+        <div className="rise-in mt-1 rounded-control border border-rule bg-surface-alt/55 p-3">
           <p className="type-caption text-ink-muted">Used in</p>
-          <ul className="space-y-3">
+          <ul className="mt-1 space-y-2.5">
             {projectsWithTag(skill.name).map((project) => (
               <li key={project.id}>
                 <a
