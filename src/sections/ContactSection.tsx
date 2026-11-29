@@ -5,7 +5,6 @@ import { CopyIcon, GitHubIcon, LinkedInIcon, MailIcon, MapPinIcon, PhoneIcon } f
 import { contacts, profile, sectionIntros, type ContactKind } from "../data";
 import { linkProps } from "../lib/links";
 import { useCopyEmail } from "../lib/useCopyEmail";
-import { useMagnetic } from "../lib/useMagnetic";
 
 /** Presentation (icon) แยกจาก data — data.ts เก็บแค่ข้อมูลจริง */
 const ICONS: Record<ContactKind, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -19,7 +18,6 @@ const [EMAIL_USER, EMAIL_DOMAIN] = profile.email.split("@");
 
 export default function ContactSection() {
   const copyEmail = useCopyEmail();
-  const sendRef = useMagnetic<HTMLAnchorElement>();
 
   return (
     <Section id="contact" intro={sectionIntros.contact}>
@@ -37,9 +35,8 @@ export default function ContactSection() {
 
           <div className="mt-7 flex flex-wrap gap-3 print:hidden">
             <a
-              ref={sendRef}
               href={`mailto:${profile.email}`}
-              className="btn-lift inline-flex h-11 items-center gap-2 rounded-control bg-pen px-5 type-label text-on-pen hover:bg-pen-hover"
+              className="btn-lift btn-sheen inline-flex h-11 items-center gap-2 rounded-control bg-pen px-5 type-label text-on-pen hover:bg-pen-hover"
             >
               <MailIcon className="size-4" />
               Send an email

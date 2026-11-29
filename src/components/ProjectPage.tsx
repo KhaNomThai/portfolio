@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PORTRAIT_SIZE, SHOT_SIZE, projectGallery, projectMedia } from "../config/projectMedia";
 import { familyLabel, groupByFamily } from "../config/skillFamilies";
-import { profile, projects, type Project, type ProjectLink } from "../data";
+import { profile, projects, type Project } from "../data";
 import { linkProps } from "../lib/links";
 import { fieldPhotos, mediaSources } from "../lib/media";
 import { goTo, navigate, onRouteClick, projectPath, useProjectRoute } from "../lib/route";
-import { useMagnetic } from "../lib/useMagnetic";
 import ErrorBoundary from "./ErrorBoundary";
 import LabFigure from "./LabFigure";
 import Lightbox, { PlayBadge } from "./Lightbox";
@@ -334,37 +333,23 @@ function MetaStrip({ project }: { project: Project }) {
   );
 }
 
-/** แยกปุ่มหลักเป็น component เพื่อเรียก useMagnetic ในระดับบนสุดของ hook ได้ถูกต้อง */
-function PrimaryActionLink({ link }: { link: ProjectLink }) {
-  const magneticRef = useMagnetic<HTMLAnchorElement>();
-  return (
-    <a
-      ref={magneticRef}
-      {...linkProps(link.href)}
-      className="btn-lift inline-flex h-11 items-center gap-2 rounded-control bg-pen px-5 type-label text-on-pen hover:bg-pen-hover"
-    >
-      <LinkContent {...link} />
-    </a>
-  );
-}
-
-/** ลิงก์แรกเป็นปุ่มหลักสี pen พร้อมแรงดึงดูดเคอร์เซอร์เบา ๆ ที่เหลือเป็นปุ่มรองแบบหมึกไหล */
+/** ลิงก์แรกเป็นปุ่มหลักสี pen พร้อมแสงฟอยล์กวาดตอนชี้ ที่เหลือเป็นปุ่มรองแบบหมึกไหล */
 function ActionLinks({ links, className }: { links: Project["links"]; className: string }) {
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
-      {links.map((link, i) =>
-        i === 0 ? (
-          <PrimaryActionLink key={link.href} link={link} />
-        ) : (
-          <a
-            key={link.href}
-            {...linkProps(link.href)}
-            className="btn-ink inline-flex h-11 items-center gap-2 rounded-control border border-stroke bg-surface px-4 type-label text-ink"
-          >
-            <LinkContent {...link} />
-          </a>
-        )
-      )}
+      {links.map((link, i) => (
+        <a
+          key={link.href}
+          {...linkProps(link.href)}
+          className={
+            i === 0
+              ? "btn-lift btn-sheen inline-flex h-11 items-center gap-2 rounded-control bg-pen px-5 type-label text-on-pen hover:bg-pen-hover"
+              : "btn-ink inline-flex h-11 items-center gap-2 rounded-control border border-stroke bg-surface px-4 type-label text-ink"
+          }
+        >
+          <LinkContent {...link} />
+        </a>
+      ))}
     </div>
   );
 }

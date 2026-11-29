@@ -526,6 +526,81 @@
   }
 }
 
+/* แสงฟอยล์กวาดผ่านปุ่มหลักตอนชี้เข้าครั้งเดียว (ปุ่มคงตำแหน่งนิ่งไม่ขยับตามเมาส์)
+   ใช้ transform3d บน ::after เพื่อไม่ให้กระทบ layout และกลับตำแหน่งเดิมเงียบ ๆ เมื่อเอาเมาส์ออก */
+@utility btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 24%,
+      color-mix(in srgb, var(--color-on-pen) 28%, transparent) 50%,
+      transparent 76%
+    );
+    transform: translate3d(-135%, 0, 0);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover::after {
+      transform: translate3d(135%, 0, 0);
+      transition: transform 620ms var(--ease-out);
+    }
+  }
+}
+
+/* ไอคอนดาวน์โหลด 2 ชั้นเลื่อนลงรับจังหวะชี้/โฟกัส (ชั้นแรกหลุดลงล่าง ชั้นที่สองร่วงลงมาแทนที่) */
+@utility dl-icon-slide {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  & > svg {
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+  }
+  & > svg:first-child {
+    transform: translate3d(0, 0, 0);
+  }
+  & > svg:last-child {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(0, -135%, 0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & > svg {
+      transition: transform 320ms var(--ease-out);
+    }
+    .group:focus-visible & > svg:first-child {
+      transform: translate3d(0, 135%, 0);
+    }
+    .group:focus-visible & > svg:last-child {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover & > svg:first-child {
+      transform: translate3d(0, 135%, 0);
+    }
+    .group:hover & > svg:last-child {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+/* ปุ่มคีย์ลัดแบบแป้นพิมพ์จริง (ใช้เงาบางภายในแทนค่า default ของ Tailwind) */
+@utility kbd-cap {
+  box-shadow: inset 0 -1px 0 var(--color-rule), 0 1px 1px rgb(20 27 43 / 0.05);
+  [data-theme="dark"] & {
+    box-shadow: inset 0 1px 0 var(--color-sheen), inset 0 -1px 0 rgb(0 0 0 / 0.45);
+  }
+}
+
 /* ปุ่มรอง (ขอบ stroke): ชี้แล้วหมึก pen ไหลเต็มปุ่มจากซ้าย แบบปากกาเมจิกระบายช่อง ไอคอนเอียงรับ
    ข้อความเปลี่ยนเป็น on-pen พร้อมกัน (7.9:1 / 8.1:1 บน pen) ส่วนลูกในปุ่มรับสีตาม */
 @utility btn-ink {
@@ -932,7 +1007,7 @@ html[data-blueprint] body {
   html {
     scroll-behavior: auto;
   }
-  /* ปุ่มยังเปลี่ยนสีตอนชี้ แต่ไม่ขยับ ไม่ยุบ และหมึกเต็มปุ่มทันทีแทนการไหล */
+  /* ปุ่มยังเปลี่ยนสีตอนชี้ แต่ไม่ขยับ ไม่ยุบ ไม่มี sheen และหมึกเต็มปุ่มทันทีแทนการไหล */
   .btn-lift,
   .btn-ink,
   .btn-ink svg,
@@ -941,6 +1016,9 @@ html[data-blueprint] body {
     scale: none !important;
     rotate: none !important;
     transition-property: color, background-color, border-color !important;
+  }
+  .btn-sheen::after {
+    display: none !important;
   }
   /* รูปติดเทปยังได้เงาตอนชี้ แต่ไม่หมุนหรือยก และ logo ของ skill ไม่ขยาย */
   .taped-photo {

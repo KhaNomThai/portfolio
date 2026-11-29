@@ -138,9 +138,12 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
           <a
             href={CV_URL}
             download={CV_FILENAME}
-            className="ml-1.5 hidden h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift hover:bg-pen-hover sm:inline-flex"
+            className="group ml-1.5 hidden h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift btn-sheen hover:bg-pen-hover sm:inline-flex"
           >
-            <DownloadIcon className="size-4" />
+            <span aria-hidden="true" className="dl-icon-slide size-4">
+              <DownloadIcon />
+              <DownloadIcon />
+            </span>
             Resume
             <span className="sr-only">(PDF)</span>
           </a>

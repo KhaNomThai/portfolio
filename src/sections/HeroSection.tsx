@@ -14,7 +14,6 @@ import { linkProps } from "../lib/links";
 import { jumpToEvidence, onRouteClick, projectPath } from "../lib/route";
 import { usePhotoTilt } from "../lib/useCardTilt";
 import { useInViewOnce } from "../lib/useInViewOnce";
-import { useMagnetic } from "../lib/useMagnetic";
 
 /** โหลด canvas พื้นหลังแบบแยก chunk เพื่อไม่ให้บล็อก initial render ของหน้าแรก */
 const NeuralManifoldCanvas = lazy(() => import("../components/NeuralManifoldCanvas"));
@@ -31,7 +30,6 @@ const LINE_BUTTON =
 export default function HeroSection() {
   const { inkRef, coordRef } = useInkFollowsPointer();
   const photoRef = usePhotoTilt();
-  const cvButtonRef = useMagnetic<HTMLAnchorElement>();
   const [activeTrackId, setActiveTrackId] = useState<HeroTrack["id"]>("ml");
   // โหลด canvas เฉพาะจอเดสก์ท็อป (lg+) หลังเบราว์เซอร์ว่างเพื่อไม่ให้มือถือเสีย TBT/bootup-time และไม่ทับตัวอักษร
   const [showCanvas, setShowCanvas] = useState(false);
@@ -156,13 +154,15 @@ export default function HeroSection() {
             {/* ปุ่มหลัก (สี pen) คือสิ่งที่ recruiter อยากกดที่สุด: resume ส่วนลิงก์อื่นเป็นปุ่มรอง */}
             <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-8 md:gap-3 print:hidden">
               <a
-                ref={cvButtonRef}
                 href={CV_URL}
                 download={CV_FILENAME}
-                className="group inline-flex h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift hover:bg-pen-hover"
+                className="group inline-flex h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift btn-sheen hover:bg-pen-hover"
               >
-                {/* ลูกศรดาวน์โหลดขยับลงนิดหนึ่งตอนชี้: บอกว่ากดแล้วได้ไฟล์ */}
-                <DownloadIcon className="size-4 transition-transform duration-(--duration-base) ease-out group-hover:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
+                {/* ไอคอนดาวน์โหลดสองชั้นเลื่อนลงรับจังหวะชี้/โฟกัสโดยไม่ขยับปุ่มหนีเมาส์ */}
+                <span aria-hidden="true" className="dl-icon-slide size-4">
+                  <DownloadIcon />
+                  <DownloadIcon />
+                </span>
                 <span className="md:hidden">Download CV</span>
                 <span className="hidden md:inline">Download resume (PDF)</span>
               </a>
