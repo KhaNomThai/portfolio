@@ -64,14 +64,14 @@ function buildConstellation(isMobile: boolean, initialTrack: ClusterKind) {
   const rand = mulberry32(isMobile ? 202604 : 202611);
   const clusters: { kind: ClusterKind; count: number; cx: number; cy: number; rx: number; ry: number }[] = isMobile
     ? [
-        { kind: "ml", count: 6, cx: 0.72, cy: 0.16, rx: 0.2, ry: 0.08 },
-        { kind: "data", count: 5, cx: 0.82, cy: 0.34, rx: 0.15, ry: 0.09 },
-        { kind: "stack", count: 5, cx: 0.72, cy: 0.52, rx: 0.2, ry: 0.09 },
+        { kind: "ml", count: 6, cx: 0.72, cy: 0.16, rx: 0.18, ry: 0.08 },
+        { kind: "data", count: 5, cx: 0.82, cy: 0.34, rx: 0.14, ry: 0.09 },
+        { kind: "stack", count: 5, cx: 0.72, cy: 0.52, rx: 0.18, ry: 0.09 },
       ]
     : [
-        { kind: "ml", count: 14, cx: 0.69, cy: 0.22, rx: 0.16, ry: 0.12 },
-        { kind: "data", count: 12, cx: 0.8, cy: 0.44, rx: 0.14, ry: 0.13 },
-        { kind: "stack", count: 12, cx: 0.67, cy: 0.66, rx: 0.17, ry: 0.12 },
+        { kind: "ml", count: 14, cx: 0.67, cy: 0.22, rx: 0.14, ry: 0.11 },
+        { kind: "data", count: 12, cx: 0.82, cy: 0.44, rx: 0.12, ry: 0.12 },
+        { kind: "stack", count: 12, cx: 0.66, cy: 0.65, rx: 0.15, ry: 0.11 },
       ];
 
   const nodes: ManifoldNode[] = [];
@@ -79,8 +79,9 @@ function buildConstellation(isMobile: boolean, initialTrack: ClusterKind) {
     for (let i = 0; i < cluster.count; i++) {
       const angle = (i / cluster.count) * Math.PI * 2 + rand() * 0.65;
       const dist = 0.28 + rand() * 0.72;
-      const nx = Math.min(0.96, Math.max(0.08, cluster.cx + Math.cos(angle) * cluster.rx * dist));
-      const ny = Math.min(0.9, Math.max(0.06, cluster.cy + Math.sin(angle) * cluster.ry * dist));
+      // ตรึงโหนดทั้งหมดไว้ในคอลัมน์บรรณาธิการฝั่งขวา (nx >= 0.50) เพื่อไม่ให้ชนชื่อและหัวข้อฝั่งซ้าย
+      const nx = Math.min(0.96, Math.max(0.5, cluster.cx + Math.cos(angle) * cluster.rx * dist));
+      const ny = Math.min(0.88, Math.max(0.08, cluster.cy + Math.sin(angle) * cluster.ry * dist));
       nodes.push({
         nx,
         ny,
@@ -159,11 +160,22 @@ const MANIFOLD_CURVES: Record<ClusterKind, { y1: number; cy1: number; cy2: numbe
  * แสดงกลุ่มดาวจุดข้อมูล 3 สายงาน เส้นแบ่งเขต decision manifold และแรงดึงเคอร์เซอร์นุ่มนวล
  * หยุด rAF ทันทีเมื่อพ้น viewport หรือซ่อนแท็บ และวาดภาพนิ่งเฟรมเดียวเมื่อผู้ใช้ลด motion
  */
-export default function NeuralManifoldCanvas({ activeTrack }: { activeTrack: HeroTrack["id"] }) {
+export default function NeuralManifoldCanvas({
+  activeTrack,
+  onReady,
+}: {
+  activeTrack: HeroTrack["id"];
+  onReady?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeTrackRef = useRef<ClusterKind>(activeTrack);
+  const onReadyRef = useRef(onReady);
   const pulseStartRef = useRef<number>(0);
   const drawStaticRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   useEffect(() => {
     const changed = activeTrackRef.current !== activeTrack;
@@ -241,8 +253,8 @@ export default function NeuralManifoldCanvas({ activeTrack }: { activeTrack: Her
 
       const waveShift = animated ? Math.sin(now * 0.00055) * 14 : 0;
 
-      // 1. เส้นโค้ง Decision Manifold สองชั้นด้านหลังกลุ่มดาว
-      const startX = isMobile ? width * 0.12 : width * 0.34;
+      // 1. เส้นโค้ง Decision Manifold สองชั้นด้านหลังกลุ่มดาว (เริ่มจากครึ่งขวาเพื่อเว้นพื้นที่ชื่อและข้อความฝั่งซ้าย)
+      const startX = isMobile ? width * 0.25 : width * 0.46;
       const endX = width * 0.98;
       ctx.save();
       ctx.lineCap = "round";
@@ -398,10 +410,18 @@ export default function NeuralManifoldCanvas({ activeTrack }: { activeTrack: Her
       }
     };
 
+    let readyNotified = false;
+    const notifyReady = () => {
+      if (readyNotified) return;
+      readyNotified = true;
+      onReadyRef.current?.();
+    };
+
     const tick = (now: number) => {
       rafId = 0;
       if (reducedQuery.matches || !isVisible || !isDocVisible) return;
       renderFrame(now, true);
+      notifyReady();
       rafId = requestAnimationFrame(tick);
     };
 
@@ -409,6 +429,7 @@ export default function NeuralManifoldCanvas({ activeTrack }: { activeTrack: Her
       if (reducedQuery.matches) {
         stopLoop();
         renderFrame(performance.now(), false);
+        notifyReady();
         return;
       }
       if (isVisible && isDocVisible && !rafId) {

@@ -33,9 +33,48 @@ export default function HeroSection() {
   const photoRef = usePhotoTilt();
   const cvButtonRef = useMagnetic<HTMLAnchorElement>();
   const [activeTrackId, setActiveTrackId] = useState<HeroTrack["id"]>("ml");
+  // โหลด canvas เฉพาะจอเดสก์ท็อป (lg+) หลังเบราว์เซอร์ว่างเพื่อไม่ให้มือถือเสีย TBT/bootup-time และไม่ทับตัวอักษร
+  const [showCanvas, setShowCanvas] = useState(false);
+  const [canvasReady, setCanvasReady] = useState(false);
   // นับทันทีที่โผล่ขอบจอ: บนมือถือแถวนี้อยู่ขอบล่างของจอแรก ถ้ารอเห็น 60% คนจะเห็น "0.00" ค้างอยู่
   const [factsRef, factsSeen] = useInViewOnce<HTMLDListElement>(0);
   const activeTrack = heroTracks.find((t) => t.id === activeTrackId) ?? heroTracks[0];
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 64rem)");
+    let idleId = 0;
+    let timerId = 0;
+
+    const syncDesktopCanvas = () => {
+      if (idleId && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+        idleId = 0;
+      }
+      if (timerId) {
+        globalThis.clearTimeout(timerId);
+        timerId = 0;
+      }
+      if (!desktopQuery.matches) {
+        setShowCanvas(false);
+        setCanvasReady(false);
+        return;
+      }
+      const enable = () => setShowCanvas(true);
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(enable, { timeout: 600 });
+      } else {
+        timerId = globalThis.setTimeout(enable, 150);
+      }
+    };
+
+    syncDesktopCanvas();
+    desktopQuery.addEventListener("change", syncDesktopCanvas);
+    return () => {
+      desktopQuery.removeEventListener("change", syncDesktopCanvas);
+      if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      globalThis.clearTimeout(timerId);
+    };
+  }, []);
 
   return (
     <section id={TOP_ID} aria-labelledby="hero-heading" className="relative isolate pt-(--nav-height)">
@@ -44,15 +83,19 @@ export default function HeroSection() {
       <div aria-hidden="true" className="hero-grid -z-10 print:hidden">
         <div ref={inkRef} className="hero-ink" />
       </div>
-      {/* Latent-Space Constellation บน 2D canvas: จางหายนุ่มนวลที่ขอบล่างก่อนขึ้น section ถัดไป */}
+      {/* Latent-Space Constellation บน 2D canvas (เฉพาะเดสก์ท็อป lg+): จางหายนุ่มนวลที่ขอบล่างก่อนขึ้น section ถัดไป */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 print:hidden"
+        className={`pointer-events-none absolute inset-0 -z-10 hidden transition-opacity duration-(--duration-slow) ease-out motion-reduce:transition-none lg:block print:hidden ${
+          canvasReady ? "opacity-100" : "opacity-0"
+        }`}
         style={{ maskImage: "linear-gradient(to bottom, black 68%, transparent 96%)" }}
       >
-        <Suspense fallback={null}>
-          <NeuralManifoldCanvas activeTrack={activeTrackId} />
-        </Suspense>
+        {showCanvas && (
+          <Suspense fallback={null}>
+            <NeuralManifoldCanvas activeTrack={activeTrackId} onReady={() => setCanvasReady(true)} />
+          </Suspense>
+        )}
       </div>
 
       {/* ป้ายพิกัดตารางกราฟสดมุมขวาบนของสมุด: แสดงเฉพาะเมื่อเลื่อนเมาส์ใน hero บนจอใหญ่ */}
