@@ -168,3 +168,69 @@ dbdeabc Redesign hero with interactive latent manifold canvas
 3441d8e Redesign navbar with floating glass bar and scroll progress
 fa41717 Establish Living Atelier Monograph design system and tokens
 ```
+
+---
+
+## Cleanup & Release
+
+> ตรวจสอบขั้นสุดท้ายบนสาขา `redesign-v2` หลังรอบขัดเกลาและแก้บั๊ก (`HEAD` ที่ `baa6e52` ก่อน commit รายงานนี้; rollback tag บน `main`: `pre-redesign-v2` ที่ `b034431`)
+
+### 1. Bug ที่เจอและแก้ไปแล้ว
+
+- **`src/components/Navbar.tsx` (`53acfc7`)**: เปลี่ยนแอนิเมชันแถบ nav ลอยจาก layout-animating `transition-[margin,...]` + `lg:mt-3` เป็น GPU-composited `lg:translate-y-3` + `transition-[translate,background-color,border-color,box-shadow,border-radius]`, แยก `ICON_BUTTON_BASE` เพื่อตัดคลาสรัศมีซ้ำ (`rounded-control`/`rounded-full`) บนปุ่มสลับธีม, และเพิ่ม cleanup ของ `logoClicks.current.timer` ใน `useEffect`
+- **`src/components/SkillLogo.tsx` (`53acfc7`)**: ซิงก์ค่า `PAPER_LIGHT` (`#f5f2eb`) และ `PAPER_DARK` (`#070b14`) ให้ตรงกับ `--color-paper` ของ v2 ใน `src/styles/tokens.css` (เดิมยังค้างเป็นค่า v1 `#f6f8fb` / `#0b0f17`)
+- **`src/components/NeuralManifoldCanvas.tsx` (`53acfc7`)**: ใช้ entry ล่าสุดของ `IntersectionObserver` (`entries.at(-1)`) สำหรับสถานะ visibility และกำหนด `canvas.width = 0; canvas.height = 0` ตอน unmount เพื่อคืนหน่วยความจำ GPU buffer ทันทีเมื่อย่อจอต่ำกว่า `lg`
+- **`src/components/PointerAura.tsx` (`53acfc7`)**: เพิ่ม listener `visibilitychange` (`if (document.hidden) hide()`) ให้ซ่อน aura และหยุด `rAF` ทันทีเมื่อสลับแท็บโดยไม่รอแค่ `window.blur`
+- **`src/components/ProjectPage.tsx` (`53acfc7`)**: แทนที่ type cast `e.target as Element` ใน `onKeyDown` ของ dialog ด้วย runtime guard `if (!(e.target instanceof Element)) return;`
+- **`src/index.css` (`f6db1ad`)**: อัปเดตคอมเมนต์ค้างของชุด `.cluster-*` utilities จาก `HeroDecisionCanvas` เป็น `TrackClusterMini (HeroTrackLens)`
+
+### 2. ไฟล์ / Component / Token / Dependency ที่ลบและตรวจยืนยัน
+
+- **`src/lib/useMagnetic.ts` (`ab4cda3`)**: ถอดออกและแทนที่ด้วย GPU-composited `btn-sheen` + `dl-icon-slide` (ควบคู่ `btn-lift`) เพื่อไม่ให้ปุ่ม CTA หลักเลื่อนหนีเมาส์ขณะชี้กด
+- **ผลตรวจ dead code / dead CSS / dependencies ทั้ง repo (`f6db1ad`)**: Grep ยืนยันครบทั้ง `src/`, `scripts/`, `index.html`, `vite.config.ts`, `tests/`, `DESIGN_SYSTEM.md`, `CLAUDE.md` และ `README.md` พบว่า **0 รายการค้างตาย**:
+  - Exports, components, hooks, libs และ types ใน `src/` (รวม `cv*` exports ที่ `scripts/` เรียก) ถูกใช้งานครบ
+  - `@utility` และ `@keyframes` ทั้งหมดใน `src/index.css` และ `src/styles/tokens.css` ถูกใช้งานจริง (`--gutter` และ `--text-72` คงไว้ใน `tokens.css` ในฐานะ token อ้างอิงของ Bringhurst scale และ `scripts/check-tokens.ts`)
+  - `dependencies` และ `devDependencies` ใน `package.json` ใช้งานครบทุกตัว (เพิ่ม dependency ภายนอก `0` ตัว)
+- **ไฟล์ใน `design/`**: คง `design/logo/` (`k-serif*.svg` 4 ไฟล์) และ `design/redesign-v2/` (`before/` และ `after/` ที่อัปเดตรอบ polish ใน `a2cf9e6`) ไว้ครบโดยไม่ได้ลบไฟล์ใด ๆ; ส่วนเนื้อหาหัวรายงานและตารางก่อนหน้านี้ใน `design/redesign-v2-report.md` อ้างอิง snapshot รอบ `098c7d8` ก่อนชุดขัดเกลา `ab4cda3`–`baa6e52`
+
+### 3. ผลด่านก่อน Push (Phase 6) และคะแนน Lighthouse (`baa6e52`)
+
+- **Release checks (`npm run check:release`)**: PASS
+  - `npm run lint`: PASS (0 errors / 0 warnings)
+  - `npm run check:tokens`: PASS
+  - `npm run check:data`: PASS (`3/3` tests + mapping สื่อและ HTML ผ่าน)
+  - `npm run cv -- --check`: PASS (hash ของ HTML และ `src/assets/Kulachart-Parnduangkeaw-CV.pdf` ตรงกัน)
+  - `npm run build`: PASS (`tsc -b` + Vite 572 modules + `check:build` ครบ 11 URLs + `sitemap.xml` / `robots.txt` / `404.html`, 0 warnings ใหม่)
+- **CV PDF & OG Verification (Phase 4)**: PASS
+  - `pdftotext` ยืนยันลำดับ ATS อ่านเรียงคอลัมน์เดียวถูกต้อง วันที่อยู่บรรทัดเดียวกับหัวเรื่อง (`Page 1 of 2`, `Page 2 of 2`)
+  - `pdffonts` ยืนยัน **0 Type3 fonts** (ฝังเฉพาะ CID TrueType: `IBMPlexSans-Regular`, `IBMPlexSans-SemiBold`, `Newsreader16pt16pt-Medium`, `Newsreader16pt16pt-MediumItalic`)
+  - ตรวจภาพ `pdftoppm` ของ CV ทั้ง 2 หน้า A4 และ `public/og-image.png` แล้วตรงตาม light palette (`#f5f2eb` / `#141b2b` / `#2343c4` / `#f7dc52` / `#c43038`)
+- **Playwright Smoke**: PASS **`100/100`** (`36.7s`) บน `mobile-light`, `mobile-dark`, `desktop-light`, `desktop-dark` และ `webkit-mobile` (รวมตรวจ E2E 10 explore pages, 404, reduced motion, canvas `rAF` pause, keyboard traversal และลิงก์ภายนอกครบ)
+- **Lighthouse (`127.0.0.1:4194`)**: PASS
+  - **Mobile**: Performance **`93`**, Accessibility **`100`**, Best Practices **`100`**, SEO **`100`** | LCP `3.2 s`, CLS `0`, TBT `60 ms`, FCP `0.9 s`, SI `0.9 s`
+  - **Desktop**: Performance **`100`**, Accessibility **`100`**, Best Practices **`100`**, SEO **`100`** | LCP `0.7 s`, CLS `0.001`, TBT `0 ms`, FCP `0.3 s`, SI `0.3 s`
+- **Security & Hygiene Audit (`git diff main...redesign-v2 --stat`)**: PASS (56 ไฟล์เปลี่ยนแปลง รวมถึงภาพใน `design/redesign-v2/`, ไม่มี `Picture/`, `.DS_Store`, `dist/`, `node_modules/`, `.env` หรือ secret หลุดเข้า git)
+
+### 4. Docs ที่อัปเดต (`baa6e52`)
+
+- [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md): ปรับแนวคิดเป็น **Living Atelier Monograph**, ตรวจและอัปเดตค่า contrast WCAG ตาม `src/styles/tokens.css`, ซิงก์ token/utility ของ v2 (`space-32`, `--hero-glow` 18%, `rounded-panel`, `shadow-elevated`, `paper-grain` radial `glow-warm`, `scroll-progress-bar`, `archival-frame`, `btn-sheen`, `dl-icon-slide`, `kbd-cap`, `NeuralManifoldCanvas`, `PointerAura`, floating `Navbar` `lg:translate-y-3`, `Section` `01`–`05`) และบันทึกเหตุผลด้านประสิทธิภาพ
+- [`CLAUDE.md`](../CLAUDE.md): อัปเดตแนวทางจาก Lab Notebook เป็น **Living Atelier Monograph**, เพิ่มเอกสารของ `NeuralManifoldCanvas.tsx` และ `PointerAura.tsx` พร้อม guardrails ประสิทธิภาพและ UX ของ v2 (ห้าม `feTurbulence`, คง canvas เฉพาะ `lg+` idle, ห้าม import `opsz-italic.css` แบบ eager, ปุ่ม CTA ใช้ GPU ไม่เลื่อนหนีเมาส์) โดยคงกฎเดิมไว้ครบ
+- [`README.md`](../README.md): อัปเดต Highlights, Tech stack (`HTML5 2D Canvas`, `0 added npm dependencies`) และ Project structure ให้ตรงกับสถานะปัจจุบัน
+
+### 5. Merge Commit & คำสั่ง Revert
+
+- **Merge Commit บน `main`**: `[รอเติม merge commit hash หลัง merge เข้า main]` (สร้างจาก `git merge --no-ff redesign-v2`; rollback tag ก่อน merge คือ `pre-redesign-v2` ที่ `b034431`)
+- **คำสั่ง Revert หากต้องการย้อนกลับหลัง push `main`**:
+
+```bash
+# กรณีสร้าง commit ย้อนกลับอย่างปลอดภัยบน main (แนะนำ ไม่เขียน history ใหม่)
+git checkout main && git revert -m 1 <merge-commit-hash>
+
+# หรือดู diff / กู้ไฟล์จากสถานะก่อน redesign-v2 ผ่าน tag pre-redesign-v2
+git diff pre-redesign-v2..main
+```
+
+### 6. สิ่งที่ยังค้างหรือควรทำต่อ
+
+- **Firefox Desktop Smoke บน Linux CI**: รอบตรวจในเครื่องข้ามโปรไฟล์ `firefox-desktop` เนื่องจาก Docker daemon ไม่ได้เปิดทำงานบน host (ตาม `AGENTS.md` ให้ยืนยันผลผ่าน GitHub Actions `check` job บน `ubuntu-latest` หลัง push เข้า `main`)
+- **รายการปรับปรุงเสริมในอนาคต**: เติม `intro` ใต้บท `04 Education` / `05 Contact`, เพิ่ม interactive threshold scrubber ใน `LabFigure`, เพิ่มแผนภาพสถาปัตยกรรมในหน้า Explore ของ `WELLYNC` / `Smart Flood AI` และตรวจ VoiceOver บน iOS/macOS จริงเพิ่มเติม (ดูรายละเอียดในหัวข้อ 5–6 ด้านบน)
