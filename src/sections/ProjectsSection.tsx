@@ -118,7 +118,7 @@ export default function ProjectsSection() {
       {/* legend อธิบายสัญลักษณ์ครั้งเดียว ก่อนถึงรายการที่ใช้มัน */}
       <SkillLegend className="mb-6" />
 
-      <div className="mb-8 print:hidden">
+      <div className="surface-sheen mb-8 rounded-panel border border-rule bg-surface/80 p-4 md:p-5 print:hidden">
         {/* ViewSwitch ขึ้นแถวเดียวกับ chip ตั้งแต่ lg: ที่ md chip ทั้ง 5 ปุ่มลงแถวเดียวพอดีเมื่อไม่มีปุ่มสลับแบ่งที่ */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           {/* มือถือ: เลื่อนแนวนอน (ขอบขวาจางบอกว่ายังมีต่อ) / จอ md ขึ้นไป: ตัดบรรทัดตามปกติ
@@ -148,7 +148,7 @@ export default function ProjectsSection() {
                 if (tagsOpen) setTag(null);
                 setMoreTags(!tagsOpen);
               }}
-              className="flex h-11 shrink-0 items-center gap-1 rounded-control border border-dashed border-stroke px-3 type-label text-ink-muted transition-colors duration-(--duration-fast) hover:border-pen hover:text-pen aria-expanded:border-pen aria-expanded:text-pen"
+              className="flex h-11 shrink-0 items-center gap-1 rounded-control border border-dashed border-stroke bg-surface px-3 type-label text-ink-muted transition-colors duration-(--duration-fast) hover:border-pen hover:text-pen aria-expanded:border-pen aria-expanded:bg-surface-alt aria-expanded:text-pen"
             >
               Technology
               <ChevronDownIcon className={`size-4 motion-safe:transition-[rotate] motion-safe:duration-(--duration-fast) ${tagsOpen ? "rotate-180" : ""}`} />
@@ -165,7 +165,7 @@ export default function ProjectsSection() {
           aria-label="Filter projects by technology"
           hidden={!tagsOpen}
           onFocus={revealFocusedFilter}
-          className={`${FILTER_ROW} mt-3`}
+          className={`${FILTER_ROW} mt-3 border-t border-rule pt-3`}
         >
           {filterTags.map((t) => (
             <FilterChip
@@ -184,21 +184,23 @@ export default function ProjectsSection() {
         </div>
 
         {/* สรุปผลอยู่ใต้แถบกรองชิดซ้าย เป็นบรรทัดกำกับของแถบ และเป็นหัวของรายการข้างล่าง (Skills โฟกัสบรรทัดนี้หลังกรอง) */}
-        <p ref={status} id="projects-status" tabIndex={-1} aria-live="polite" className="mt-3 type-small text-ink-muted outline-none">
-          {!activeLabel
-            ? `${projects.length} projects`
-            : tag
-              ? `${visible.length} of ${projects.length} projects ${visible.length === 1 ? "uses" : "use"} ${tag}`
-              : `${visible.length} of ${projects.length} projects in ${activeLabel}`}
-        </p>
-        {activeLabel && (
-          <button type="button" onClick={() => {
-            status.current?.focus({ preventScroll: true });
-            pickCategory(null);
-          }} className="min-h-11 rounded-control type-label text-pen underline underline-offset-3">
-            Clear filter
-          </button>
-        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule pt-2.5">
+          <p ref={status} id="projects-status" tabIndex={-1} aria-live="polite" className="type-small text-ink-muted outline-none">
+            {!activeLabel
+              ? `${projects.length} projects`
+              : tag
+                ? `${visible.length} of ${projects.length} projects ${visible.length === 1 ? "uses" : "use"} ${tag}`
+                : `${visible.length} of ${projects.length} projects in ${activeLabel}`}
+          </p>
+          {activeLabel && (
+            <button type="button" onClick={() => {
+              status.current?.focus({ preventScroll: true });
+              pickCategory(null);
+            }} className="min-h-11 rounded-control px-1 type-label text-pen underline underline-offset-3 transition-colors duration-(--duration-fast) hover:text-pen-hover">
+              Clear filter
+            </button>
+          )}
+        </div>
       </div>
 
       {/* จางสั้น ๆ ตอนเปลี่ยนตัวกรองหรือมุมมอง: motion ที่ตอบการกระทำของผู้ใช้ และไม่เลื่อนตำแหน่ง (ไม่กระทบ layout)
@@ -216,18 +218,22 @@ export default function ProjectsSection() {
             >
               {cases.map((project, i) => {
                 const wide = flagshipWide(i, cases.length);
+                const folio = String(visible.indexOf(project) + 1).padStart(2, "0");
                 return (
                   // group อยู่ที่ <li> ที่ไม่ขยับ: การ์ดยกขึ้น 4px แล้วเมาส์ที่ขอบล่างยังอยู่ใน li จึงไม่กระพริบขึ้นลง
                   <li key={project.id} className={`group reveal grid grid-cols-1 md:col-span-6 print:block! ${wide ? "" : "lg:col-span-3"} ${collapsed(project)}`}>
-                    <CaseStudy project={project} wide={wide} />
+                    <CaseStudy project={project} wide={wide} folio={folio} />
                   </li>
                 );
               })}
-              {others.map((project, i) => (
-                <li key={project.id} className={`group reveal grid grid-cols-1 ${cardSpan(i, others.length)} print:block! ${collapsed(project)}`}>
-                  <BentoCard project={project} wide={bentoWide(i, others.length)} />
-                </li>
-              ))}
+              {others.map((project, i) => {
+                const folio = String(visible.indexOf(project) + 1).padStart(2, "0");
+                return (
+                  <li key={project.id} className={`group reveal grid grid-cols-1 ${cardSpan(i, others.length)} print:block! ${collapsed(project)}`}>
+                    <BentoCard project={project} wide={bentoWide(i, others.length)} folio={folio} />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </m.div>
@@ -277,7 +283,7 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => 
     { id: "ledger", label: "Ledger", Icon: ListViewIcon },
   ] as const;
   return (
-    <div role="group" aria-label="Project view" className="flex shrink-0 self-start rounded-control border border-stroke bg-surface p-0.5">
+    <div role="group" aria-label="Project view" className="flex shrink-0 self-start rounded-control border border-stroke bg-surface-alt/70 p-0.5 shadow-elevated">
       {options.map(({ id, label, Icon }) => (
         <button
           key={id}
@@ -296,23 +302,23 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => 
 
 /** ขอบและเงาของบัตรคำตอนชี้ หรือเมื่อ focus ลิงก์ใดในการ์ดด้วยคีย์บอร์ด (ผู้ใช้คีย์บอร์ดเห็นว่ากำลังอยู่ที่ใบไหนแบบเดียวกับเมาส์) */
 const CARD =
-  "card-tilt evidence-target surface-sheen relative rounded-card border border-rule bg-surface p-6 transition-[translate,transform,box-shadow,border-color] duration-(--duration-base) ease-out group-hover:-translate-y-1 group-hover:border-pen/40 group-hover:shadow-overlay has-[a:focus-visible]:-translate-y-1 has-[a:focus-visible]:border-pen/40 has-[a:focus-visible]:shadow-overlay motion-reduce:translate-y-0!";
+  "card-tilt evidence-target surface-sheen relative rounded-panel border border-rule bg-surface p-6 md:p-7 transition-[translate,transform,box-shadow,border-color] duration-(--duration-base) ease-out group-hover:-translate-y-1 group-hover:border-pen/40 group-hover:shadow-overlay has-[a:focus-visible]:-translate-y-1 has-[a:focus-visible]:border-pen/40 has-[a:focus-visible]:shadow-overlay motion-reduce:translate-y-0!";
 
 /**
- * flagship: บัตรคำใบใหญ่ของโปรเจกต์ที่มี screenshot
+ * flagship: บัตรคำใบใหญ่ของโปรเจกต์ที่มี screenshot — ยกฐานด้วย shadow-elevated ตั้งแต่แรกเพื่อแยกชั้นความสำคัญ
  * wide (เต็มแถว): จอ lg รูปใหญ่ 3 ใน 5 ส่วนอยู่ข้างข้อความ / ครึ่งแถว: รูปอยู่ใต้ชื่อเสมอ
  * ทั้งใบคลิกได้ด้วย stretched link ของชื่อ ส่วนลิงก์รองอยู่ชั้นบนจึงยังกดแยกได้
  */
-function CaseStudy({ project, wide }: { project: Project; wide: boolean }) {
+function CaseStudy({ project, wide, folio }: { project: Project; wide: boolean; folio: string }) {
   const tiltRef = useCardTilt<HTMLElement>();
   const layout = wide ? "grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr_auto]" : "grid-cols-1 grid-rows-[auto_auto_1fr_auto]";
 
   // แถวกลางเป็น 1fr: ถ้ารูปสูงกว่าข้อความ ที่ว่างไปอยู่ใต้ข้อความ ไม่ไปถ่างหัวบัตร
   return (
-    <article id={`evidence-${project.id}`} ref={tiltRef} className={`${CARD} grid gap-x-8 ${layout}`}>
+    <article id={`evidence-${project.id}`} ref={tiltRef} className={`${CARD} shadow-elevated grid gap-x-8 ${layout}`}>
       <div className={wide ? "lg:col-start-1 lg:row-start-1" : ""}>
-        <div className="border-b border-margin pb-2">
-          <ProjectTitle project={project} rounded />
+        <div className="border-b border-margin pb-2.5">
+          <ProjectTitle project={project} folio={folio} rounded />
         </div>
         <ProjectMeta project={project} />
       </div>
@@ -340,7 +346,7 @@ function CaseStudy({ project, wide }: { project: Project; wide: boolean }) {
  * กลุ่ม widget + tech stack + ลิงก์ อยู่ติดขอบล่างด้วย mt-auto การ์ดคู่ซ้าย-ขวาในแถวเดียวกันจึงมีระดับกล่อง widget และแถบลิงก์ตรงกันเป๊ะโดยไม่เหลือช่องว่างคั่นกลาง
  * wide (ใบเศษท้ายตารางที่กางเต็มแถว): แบ่ง 2 คอลัมน์บนจอ lg ให้ข้อความอยู่ซ้ายและ widget อยู่ขวา
  */
-function BentoCard({ project, wide = false }: { project: Project; wide?: boolean }) {
+function BentoCard({ project, wide = false, folio }: { project: Project; wide?: boolean; folio: string }) {
   const tiltRef = useCardTilt<HTMLElement>();
   const { desc, marks, metric, labFigure } = project;
   const gallery = projectGallery[project.id];
@@ -354,8 +360,8 @@ function BentoCard({ project, wide = false }: { project: Project; wide?: boolean
     return (
       <article id={`evidence-${project.id}`} ref={tiltRef} className={`${CARD} grid gap-6 lg:grid-cols-2 lg:gap-8`}>
         <div className="flex flex-col">
-          <div className="border-b border-margin pb-2">
-            <ProjectTitle project={project} rounded />
+          <div className="border-b border-margin pb-2.5">
+            <ProjectTitle project={project} folio={folio} rounded />
           </div>
           <ProjectMeta project={project} />
           <p className="mt-4 max-w-measure type-body text-ink">
@@ -379,8 +385,8 @@ function BentoCard({ project, wide = false }: { project: Project; wide?: boolean
   return (
     <article id={`evidence-${project.id}`} ref={tiltRef} className={`${CARD} flex flex-col`}>
       <div>
-        <div className="border-b border-margin pb-2">
-          <ProjectTitle project={project} rounded />
+        <div className="border-b border-margin pb-2.5">
+          <ProjectTitle project={project} folio={folio} rounded />
         </div>
         <ProjectMeta project={project} />
         <p className="mt-4 max-w-measure type-body text-ink">
@@ -403,6 +409,9 @@ function BentoCard({ project, wide = false }: { project: Project; wide?: boolean
   );
 }
 
+/** มุมเอียงตั้งต้นของแผ่นฟิล์มในแถบพรีวิว: กางออกเบา ๆ แบบสไลด์ที่เรียงไว้บนโต๊ะไฟ */
+const FILM_FAN = ["-rotate-2 translate-y-0.5", "rotate-0 -translate-y-0.5", "rotate-2 translate-y-0.5"] as const;
+
 /**
  * แถบฟิล์มตัวอย่างรูปจาก projectGallery สำหรับโปรเจกต์ที่ไม่มี labFigure (เช่น SWU Run, BrainFit)
  * ชี้การ์ดแล้วแผ่นตัวอย่างยกขึ้นและเอียงสลับมุมเบา ๆ กดแล้วพาไปเปิดหน้า explore ของโปรเจกต์นั้น
@@ -412,22 +421,22 @@ function FilmstripPeek({ project }: { project: Project }) {
   if (!shots.length) return null;
   const total = projectGallery[project.id]!.length;
   return (
-    <div aria-hidden="true" className="pointer-events-none grid gap-3 rounded-control border border-rule bg-paper p-3.5 print:hidden">
+    <div aria-hidden="true" className="surface-sheen pointer-events-none grid gap-3 rounded-card border border-rule bg-surface-alt/55 p-4 print:hidden">
       <div className="flex items-center justify-between gap-2">
         <p className="type-caption font-medium text-ink">Dossier preview ({total} images)</p>
         {/* ข้อความบอกทางเฉยๆ ไม่ทำเป็นกรอบปุ่ม: ทั้งการ์ดคือลิงก์ไปหน้า explore อยู่แล้ว */}
-        <span className="whitespace-nowrap type-caption text-pen">Inspect →</span>
+        <span className="whitespace-nowrap type-caption font-medium text-pen">Inspect →</span>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 pt-0.5">
         {shots.map((shot, i) => {
           const size = shot.portrait ? PORTRAIT_SIZE : SHOT_SIZE;
           const { src, srcSet } = mediaSources("projects", project.id, shot.file, size.width);
-          const tilt = i % 2 === 0 ? "-1deg" : "1deg";
+          const tilt = i % 2 === 0 ? "-1.5deg" : "1.5deg";
           return (
             <div
               key={shot.file}
               style={{ "--film-tilt": tilt }}
-              className="film-thumb overflow-hidden rounded-tag border border-rule bg-surface p-1.5"
+              className={`film-thumb overflow-hidden rounded-tag border border-rule bg-surface p-1.5 shadow-elevated ${FILM_FAN[i % FILM_FAN.length]}`}
             >
               <img
                 src={src}
@@ -457,28 +466,31 @@ const byYear = (list: Project[]) =>
     .reduce((groups, p) => groups.set(p.year ?? "", [...(groups.get(p.year ?? "") ?? []), p]), new Map<string, Project[]>());
 
 /**
- * Engineering ledger: ทุกโปรเจกต์เรียงตามปีแบบบรรทัดในสมุดบัญชี สำหรับ recruiter ที่อยากสแกนประวัติกับ tech stack เร็ว ๆ
+ * Engineering ledger: ทุกโปรเจกต์เรียงตามปีแบบดัชนีสิ่งพิมพ์สวิส (คอลัมน์ปี Newsreader italic ขนาดใหญ่ซ้าย รายการขวา)
  * แต่ละแถว: ชื่อ (ลิงก์ไปหน้า explore) + หมวด | tech stack | ลิงก์ภายนอก ไม่มีรูปและไม่ยก/เอียงตอนชี้: เป็นบรรทัดบนหน้ากระดาษ
  */
 function Ledger({ projects: list }: { projects: Project[] }) {
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-12">
       {[...byYear(list)].map(([year, items]) => (
         // div ไม่ใช่ section: section ที่มีชื่อกลายเป็น landmark ทุกปี รายการ landmark ของ screen reader จะรก
-        <div key={year}>
-          <h3 className="flex items-baseline gap-3 border-b border-margin pb-2 type-title tabular-nums text-ink">
-            {year}
+        <div
+          key={year}
+          className="grid gap-4 border-t border-margin pt-6 md:grid-cols-[7.5rem_minmax(0,1fr)] md:gap-8 lg:grid-cols-[9.5rem_minmax(0,1fr)]"
+        >
+          <h3 className="flex items-baseline gap-3 md:sticky md:top-24 md:flex-col md:gap-1 md:self-start">
+            <span className="type-headline font-serif italic tabular-nums text-ink">{year}</span>
             <span className="type-caption text-ink-muted">
               {items.length} {items.length === 1 ? "project" : "projects"}
             </span>
           </h3>
           <ul>
-            {items.map((project) => (
+            {items.map((project, idx) => (
               <li
                 key={project.id}
                 // คอลัมน์ลิงก์กว้างคงที่ (ไม่ใช่ auto): ทุกแถวเป็น grid แยกกัน ถ้ากว้างตามจำนวนลิงก์ คอลัมน์ tech จะเริ่มไม่ตรงกันแบบฟันปลา
                 // px-4: พื้นตอนชี้ต้องมีขอบรอบข้อความ ถ้าไม่มี ชื่อกับลิงก์จะชิดขอบพื้นพอดี
-                className="group relative grid gap-x-8 gap-y-3 border-b border-rule px-4 py-4 transition-colors duration-(--duration-fast) hover:bg-glow md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_15rem] lg:items-start"
+                className={`group relative grid gap-x-8 gap-y-3 border-b border-rule px-4 py-5 transition-colors duration-(--duration-fast) hover:bg-surface/90 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_15rem] lg:items-start ${idx === 0 ? "border-t border-rule md:border-t-0" : ""}`}
               >
                 <div>
                   <ProjectTitle project={project} hideYear level="h4" />
@@ -486,7 +498,7 @@ function Ledger({ projects: list }: { projects: Project[] }) {
                     {project.category}
                   </p>
                   {project.metric && (
-                    <p className="mt-1 type-small text-ink">
+                    <p className="mt-1.5 type-small text-ink">
                       <mark className="type-metric">{project.metric.value}</mark> {project.metric.label}
                     </p>
                   )}
@@ -505,28 +517,36 @@ function Ledger({ projects: list }: { projects: Project[] }) {
 /** ชื่อโปรเจกต์ + ปี ชื่อเป็น "stretched link" ไปหน้า explore: ::after คลุมทั้งใบ/แถว → คลิกได้ทั้งหมด แต่ accessible name = ชื่อโปรเจกต์อย่างเดียว */
 function ProjectTitle({
   project: { id, title, year },
+  folio,
   rounded = false,
   hideYear = false,
   level: Heading = "h3",
 }: {
   project: Project;
+  folio?: string;
   rounded?: boolean;
   hideYear?: boolean;
   /** Ledger ใช้ h4: ชื่อโปรเจกต์อยู่ใต้หัวปี (h3) */
   level?: "h3" | "h4";
 }) {
+  const showMeta = Boolean(folio) || Boolean(year && !hideYear);
   return (
     <div className="flex items-baseline justify-between gap-4">
       <Heading className="type-title text-ink">
         <a
           href={projectPath(id)}
           onClick={onRouteClick}
-          className={`decoration-pen decoration-2 underline-offset-4 outline-none group-hover:underline focus-visible:underline after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus ${rounded ? "after:rounded-card" : ""}`}
+          className={`decoration-pen decoration-2 underline-offset-4 outline-none group-hover:underline focus-visible:underline after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus ${rounded ? "after:rounded-panel" : ""}`}
         >
           {title}
         </a>
       </Heading>
-      {year && !hideYear && <span className="type-caption tabular-nums text-ink-muted">{year}</span>}
+      {showMeta && (
+        <span className="flex shrink-0 items-baseline gap-2 type-caption tabular-nums text-ink-muted">
+          {folio && <span aria-hidden="true" className="font-serif italic text-margin">{folio}</span>}
+          {year && !hideYear && <span>{year}</span>}
+        </span>
+      )}
     </div>
   );
 }
@@ -614,19 +634,19 @@ function ProjectLinks({ links, explore, className }: { links: Project["links"]; 
 }
 
 type Tone = "problem" | "approach" | "result";
-/** พื้นจางมากของแต่ละสี: ข้อความ ink บนพื้นนี้ยังเกิน 11.5:1 ทั้งสองโหมด ขอบซ้ายเป็นตัวบอกบทบาทหลัก */
+/** พื้นจางมากของแต่ละสี: ข้อความ ink บนพื้นนี้ยังเกิน 11.5:1 ทั้งสองโหมด ขอบซ้ายหนาเป็นตัวบอกบทบาทหลักคู่เส้นขอบ rule */
 const TONES: Record<Tone, { box: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }> = {
-  problem: { box: "border-margin bg-margin/6", Icon: ProblemIcon },
-  approach: { box: "border-stroke bg-ink/4", Icon: BeakerIcon },
-  result: { box: "border-marker bg-marker/12", Icon: CheckIcon },
+  problem: { box: "border-rule border-l-margin bg-margin/6", Icon: ProblemIcon },
+  approach: { box: "border-rule border-l-stroke bg-surface-alt/65", Icon: BeakerIcon },
+  result: { box: "border-rule border-l-marker bg-marker/14", Icon: CheckIcon },
 };
 
 /** กล่องหนึ่งช่องของ lab card: หัวข้อ (sans 600 สีรอง + ไอคอน) ซ้อนบนเนื้อหา คอลัมน์ข้อความใช้ความกว้างเต็มที่ */
 function Field({ label, tone, children }: { label: string; tone: Tone; children: ReactNode }) {
   const { box, Icon } = TONES[tone];
   return (
-    <div className={`rounded-control border-l-2 px-3 py-2 ${box}`}>
-      <dt className="flex items-center gap-1 type-label text-ink-muted">
+    <div className={`rounded-control border border-l-[3px] px-3.5 py-2.5 ${box}`}>
+      <dt className="flex items-center gap-1.5 type-label text-ink-muted">
         <Icon className="size-4" />
         {label}
       </dt>
