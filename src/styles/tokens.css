@@ -1,5 +1,5 @@
 /*
- * Design tokens — แนวคิด "Lab Notebook" (หน้าสมุดบันทึกการทดลองของนักศึกษาวิศวะ)
+ * Design tokens — แนวคิด "Living Atelier Monograph" (สมุดบันทึกการทดลองวิศวกรรมและแฟ้มสะสมผลงาน)
  * ที่เดียวที่เก็บค่าสี ตัวอักษร ระยะห่าง มุม เงา และ motion ของเว็บ
  * ความหมายและวิธีใช้ของทุก token อยู่ใน DESIGN_SYSTEM.md
  * import ใน src/index.css ต่อจาก tailwindcss
@@ -62,26 +62,29 @@
   --ease-*: initial;
 
   /* ── สี (โหมดสว่าง) ── โหมดมืดอยู่ในบล็อก [data-theme="dark"] ด้านล่าง ชื่อเดียวกันทุกตัว
-     ทุกสีมาจากของบนโต๊ะเรียน: กระดาษกราฟ หมึกน้ำเงินดำ ปากกาลูกลื่น ปากกาเน้นข้อความ เส้น margin สีแดง */
-  --color-paper: #f6f8fb; /* พื้นหน้า: กระดาษโทนเย็น (ไม่ใช่ครีม) */
-  --color-surface: #ffffff; /* การ์ด = บัตรคำ (index card) สีขาววางบนกระดาษ */
-  --color-grid: #dce3ed; /* เส้นกระดาษกราฟหลัง hero: ตกแต่งเท่านั้น */
-  --color-rule: #d5dce6; /* เส้นแบ่งแถวและขอบการ์ด: ตกแต่ง ห้ามเป็นขอบเดียวของ control */
-  --color-stroke: #7e899a; /* ขอบ control: 3.3:1 บน paper, 3.5:1 บน surface (WCAG ขอ 3:1) */
-  --color-ink: #141b2b; /* หมึกน้ำเงินดำ: ข้อความทุกชนิด 16.2:1 บน paper */
-  --color-ink-muted: #4b5568; /* ข้อความรอง: 7.1:1 บน paper, 7.5:1 บน surface */
-  --color-pen: #2343c4; /* ปากกาน้ำเงิน = สิ่งที่กดได้: ลิงก์ ปุ่มหลัก focus ring (7.4:1) */
-  --color-pen-hover: #1a339a; /* ลิงก์และปุ่มหลักตอน hover */
-  --color-on-pen: #ffffff; /* ข้อความบนพื้น pen */
-  --color-marker: #ffe566; /* ปากกาเน้นข้อความ: พื้นของ <mark> บนผลลัพธ์ และ ::selection */
-  --color-on-marker: #141b2b; /* ข้อความบน marker ทั้งสองโหมด (13.6:1) — ห้ามใช้ ink เพราะโหมดมืด ink เป็นสีอ่อน */
-  --color-margin: #d9464e; /* เส้น margin สีแดงของหน้าสมุด และเส้นหัวบัตรคำ: ตกแต่งเท่านั้น */
+     ทุกสีมาจากกระดาษ archival cotton, หมึกน้ำเงินดำ, ปากกาลูกลื่น, ปากกาเน้นข้อความ, เส้น margin สีแดงชาด และโทนเสริม */
+  --color-paper: #f5f2eb; /* พื้นหน้า: กระดาษ archival cotton โทนอุ่นละมุน */
+  --color-surface: #fdfcf9; /* การ์ด = แผ่นกระดาษ alabaster สว่างวางบนพื้นหน้า */
+  --color-surface-alt: #ece7dc; /* พื้นถาดฝังหรือกล่องย่อย (recessed folio tray) */
+  --color-grid: #e4ded2; /* เส้นกระดาษกราฟหลัง hero: ตกแต่งเท่านั้น */
+  --color-rule: #d9d2c5; /* เส้นแบ่งแถวและขอบการ์ด: ตกแต่ง ห้ามเป็นขอบเดียวของ control */
+  --color-stroke: #767168; /* ขอบ control: 4.3:1 บน paper, 4.7:1 บน surface (WCAG ขอ 3:1) */
+  --color-ink: #141b2b; /* หมึกน้ำเงินดำตรงกับ Serif K. SVG: ข้อความทุกชนิด */
+  --color-ink-muted: #4a5162; /* ข้อความรอง: บริบท วันที่ จำนวน */
+  --color-pen: #2343c4; /* ปากกาน้ำเงินตรงกับ Serif K. SVG = สิ่งที่กดได้: ลิงก์ ปุ่มหลัก focus ring */
+  --color-pen-hover: #18309a; /* ลิงก์และปุ่มหลักตอน hover */
+  --color-on-pen: #fdfcf9; /* ข้อความบนพื้น pen */
+  --color-marker: #f7dc52; /* ปากกาเน้นข้อความ: พื้นของ <mark> บนผลลัพธ์ และ ::selection */
+  --color-on-marker: #141b2b; /* ข้อความบน marker ทั้งสองโหมด — ห้ามใช้ ink เพราะโหมดมืด ink เป็นสีอ่อน */
+  --color-margin: #c43038; /* เส้น margin สีแดงชาดของหน้าสมุด และเส้นหัวบัตรคำ: ตกแต่งเท่านั้น */
   --color-focus: #2343c4; /* วงแหวน focus = สีปากกา */
-  --color-grid-major: #dce3ed; /* เส้นหลักทุก 4 ช่องของกระดาษกราฟ: โหมดสว่างเท่าเส้นรอง (กระดาษเรียบ) โหมดมืดเข้มขึ้นแบบพิมพ์เขียว */
+  --color-grid-major: #d6cec0; /* เส้นหลักทุก 4 ช่องของกระดาษกราฟ */
   --color-key: #141b2b; /* สัญลักษณ์หมวด skill ● ■ ▲ ◆: โหมดสว่างเป็นหมึกเดียวกับข้อความ */
-  --color-glow: rgb(35 67 196 / 0.1); /* แสงจาง ๆ สีปากกา (ทั้งสองโหมด โหมดสว่างจางกว่า): spotlight บนการ์ด วงแหวนรอบ chip ที่เลือก จุดบน timeline — ตกแต่งเท่านั้น */
-  --color-sheen: rgb(255 255 255 / 0); /* แสงสะท้อนขอบบนของการ์ด: โหมดสว่างไม่มี (บัตรขาวบนกระดาษสว่างอยู่แล้ว) */
-  --color-glass: rgb(246 248 251 / 0.85); /* พื้น navbar ตอนเลื่อน: paper โปร่งแสง ใช้คู่กับ backdrop-blur */
+  --color-accent: #0f766e; /* สีเสริมรองสำหรับสถานะ/งานเชิงสังเกตการณ์ (deep editorial teal) */
+  --color-glow: rgb(35 67 196 / 0.11); /* แสงจาง ๆ สีปากกา: spotlight บนการ์ด วงแหวนรอบ chip ที่เลือก จุดบน timeline — ตกแต่งเท่านั้น */
+  --color-glow-warm: rgb(196 48 56 / 0.08); /* แสงอุ่นสี margin จาง ๆ สำหรับบรรยากาศ hero aurora — ตกแต่งเท่านั้น */
+  --color-sheen: rgb(255 255 255 / 0.7); /* แสงสะท้อนขอบบนของการ์ด alabaster */
+  --color-glass: rgb(245 242 235 / 0.84); /* พื้น navbar ตอนเลื่อน: paper โปร่งแสง ใช้คู่กับ backdrop-blur */
 
   /* ── ตัวอักษร ── serif พูด sans ทำงาน */
   --font-serif: "Newsreader Variable", "Newsreader Fallback", "Newsreader Fallback Android", Georgia, serif; /* เสียงของเว็บ: ชื่อ หัวข้อ ชื่อการ์ด summary */
@@ -99,11 +102,13 @@
   --text-48: 3rem;
   --text-60: 3.75rem;
   --text-72: 4.5rem;
+  --text-84: 5.25rem;
 
   /* ── มุม ── ของเล็กมุมเล็ก ของใหญ่มุมใหญ่ (มุมใน ≤ มุมนอก จึงดูซ้อนกันพอดี) */
   --radius-tag: 4px; /* tag, chip เล็ก */
   --radius-control: 6px; /* ปุ่ม, chip กรอง, input, ปุ่มสลับธีม */
   --radius-card: 8px; /* บัตรคำ (การ์ดโปรเจกต์), command palette, toast */
+  --radius-panel: 14px; /* แผงใหญ่ / กรอบหน้าต่างผลงาน */
 
   /* ── motion: easing ── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* ของที่เข้ามาหรือตอบการกระทำ */
@@ -136,9 +141,10 @@
   --key-size: 10px; /* สัญลักษณ์หมวด ● ■ ▲ ◆ หน้า tag และใน legend */
   --target-min: 44px; /* ขนาดเล็กสุดของสิ่งที่กดได้ (WCAG 2.5.5) */
 
-  /* เงา: บัตรคำวางราบบนกระดาษ มีเงาเฉพาะของที่ลอยเหนือหน้า (command palette, toast และการ์ด/รูปตอนชี้ที่ยกขึ้น)
+  /* เงา: บัตรคำวางราบบนกระดาษ มีเงาเฉพาะของที่ยกขึ้นหรือลอยเหนือหน้า (command palette, toast และการ์ด/รูปตอนชี้)
      ไม่ได้ใส่ใน @theme เพราะ Tailwind จะฝังค่าโหมดสว่างลงใน class shadow-* ตอน build ทำให้โหมดมืดเปลี่ยนค่าไม่ได้ */
-  --shadow-overlay: 0 0 0 1px rgb(20 27 43 / 0.06), 0 16px 40px rgb(20 27 43 / 0.16);
+  --shadow-elevated: 0 1px 2px rgb(20 27 43 / 0.04), 0 12px 32px -8px rgb(20 27 43 / 0.09);
+  --shadow-overlay: 0 0 0 1px rgb(20 27 43 / 0.07), 0 20px 48px -8px rgb(20 27 43 / 0.18);
   --hero-glow: none; /* แสงรอบชื่อใน hero: มีเฉพาะโหมดมืด */
 }
 
@@ -149,27 +155,31 @@
    contrast ทุกคู่คำนวณตามสูตร WCAG และอยู่ในตารางสีของ DESIGN_SYSTEM.md */
 [data-theme="dark"] {
   color-scheme: dark; /* scrollbar และ form control ของ browser เปลี่ยนตาม */
-  --color-paper: #0b0f17; /* obsidian: ลึกพอให้การ์ดแยกชั้นได้ด้วยความสว่างอย่างเดียว ไม่ต้องพึ่งเงา */
-  --color-surface: #131a26;
-  --color-grid: #121b2e; /* เส้นพิมพ์เขียวสีคราม: อมน้ำเงินกว่า rule จึงอ่านเป็นตารางของแบบ ไม่ใช่เส้นแบ่ง */
-  --color-grid-major: #18264a;
-  --color-rule: rgb(255 255 255 / 0.08); /* hairline โปร่งแสง: ทับพื้นไหนก็สว่างกว่าพื้นเท่ากัน (ตกแต่งเท่านั้น) */
-  --color-stroke: #66738a; /* ขอบ control ต้องทึบ: 4.0:1 บน paper, 3.6:1 บน surface */
-  --color-ink: #e8eef6; /* 16.4:1 บน paper */
-  --color-ink-muted: #9ba7b6; /* 7.9:1 บน paper, 7.1:1 บน surface */
-  --color-pen: #5cc8ff; /* ฟ้าไฟฟ้า 10.2:1 บน paper, 9.3:1 บน surface */
-  --color-pen-hover: #9ddcff;
-  --color-on-pen: #0b0f17; /* 10.2:1 */
-  --color-marker: #f5b942; /* อำพันอุ่น */
-  --color-on-marker: #141b2b; /* ยังเป็นหมึกเข้ม: 9.7:1 */
-  --color-margin: #f2707a; /* แดงอมชมพู: บนพื้นมืดแดงจัดดูหม่น (6.7:1 บน paper) */
-  --color-focus: #5cc8ff;
-  --color-key: #b9c8ff; /* สัญลักษณ์หมวด: คราม-ลาเวนเดอร์ แยกจากหมึกข้อความโดยไม่ชนกับฟ้าของปากกา (ตกแต่ง 11.7:1) */
-  --color-glow: rgb(92 200 255 / 0.18);
-  --color-sheen: rgb(255 255 255 / 0.06);
-  --color-glass: rgb(11 15 23 / 0.88); /* ทึบพอให้ ink-muted ยังได้ 4.5:1 แม้เลื่อนผ่าน screenshot พื้นขาว (0.72 ได้แค่ 3.2:1) */
-  --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px rgb(0 0 0 / 0.6), 0 0 32px rgb(92 200 255 / 0.08); /* เงาทำพื้นมืดให้มืดกว่าเดิมได้น้อย จึงเพิ่มขอบสว่างและแสงฟ้าจาง ๆ */
-  --hero-glow: 0 0 2.5rem rgb(92 200 255 / 0.16); /* ชื่อใน hero เรืองจาง ๆ บนพื้นมืด */
+  --color-paper: #070b14; /* obsidian ลึกขึ้นเพื่อแยกชั้น surface กับพื้นหลังได้คม */
+  --color-surface: #0f1625;
+  --color-surface-alt: #162033;
+  --color-grid: #111c32; /* เส้นพิมพ์เขียวสีคราม: อมน้ำเงินกว่า rule จึงอ่านเป็นตารางของแบบ ไม่ใช่เส้นแบ่ง */
+  --color-grid-major: #1c2e52;
+  --color-rule: rgb(255 255 255 / 0.09); /* hairline โปร่งแสง: ทับพื้นไหนก็สว่างกว่าพื้นเท่ากัน (ตกแต่งเท่านั้น) */
+  --color-stroke: #687791; /* ขอบ control ต้องทึบ: ≥ 3.8:1 บน surface */
+  --color-ink: #ecf1f8;
+  --color-ink-muted: #9aa8be;
+  --color-pen: #5dd0ff; /* ฟ้าไฟฟ้า */
+  --color-pen-hover: #9be2ff;
+  --color-on-pen: #070b14;
+  --color-marker: #f5be41; /* อำพันอุ่น */
+  --color-on-marker: #141b2b; /* ยังเป็นหมึกเข้ม */
+  --color-margin: #ff6e7a; /* แดงอมชมพู: บนพื้นมืดแดงจัดดูหม่น */
+  --color-focus: #5dd0ff;
+  --color-key: #b7c9ff; /* สัญลักษณ์หมวด: คราม-ลาเวนเดอร์ แยกจากหมึกข้อความโดยไม่ชนกับฟ้าของปากกา */
+  --color-accent: #34d399; /* สีเสริมรองในโหมดมืด */
+  --color-glow: rgb(93 208 255 / 0.18);
+  --color-glow-warm: rgb(255 110 122 / 0.12);
+  --color-sheen: rgb(255 255 255 / 0.08);
+  --color-glass: rgb(7 11 20 / 0.86); /* ทึบพอให้ ink-muted ยังได้ 4.5:1 แม้เลื่อนผ่าน screenshot พื้นขาว */
+  --shadow-elevated: 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 36px -8px rgb(0 0 0 / 0.55), 0 0 28px rgb(93 208 255 / 0.06);
+  --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 0.11), 0 20px 48px -4px rgb(0 0 0 / 0.68), 0 0 36px rgb(93 208 255 / 0.1); /* เงาทำพื้นมืดให้มืดกว่าเดิมได้น้อย จึงเพิ่มขอบสว่างและแสงฟ้าจาง ๆ */
+  --hero-glow: 0 0 2.5rem rgb(93 208 255 / 0.18); /* ชื่อใน hero เรืองจาง ๆ บนพื้นมืด */
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -180,6 +190,9 @@
    เก็บไว้สำหรับกรณีที่ token ช่วยไม่ได้ เช่นต้องสลับไฟล์รูปตามธีม */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+@utility shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
 @utility shadow-overlay {
   box-shadow: var(--shadow-overlay);
 }
@@ -217,19 +230,19 @@
  * serif (Newsreader) มีแกน optical size: browser เลือกรูปตัวที่ออกแบบมาสำหรับขนาดนั้นเอง ตัวใหญ่จึงคมและแน่นขึ้น
  */
 @utility type-display {
-  /* ชื่อใน hero เท่านั้น */
+  /* ชื่อใน hero เท่านั้น — คง 36px บนมือถือเพื่อให้นามสกุลอยู่บรรทัดเดียวที่ 320px */
   font-family: var(--font-serif);
   font-size: var(--text-36);
   line-height: 2.5rem;
   font-weight: 500;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.028em;
   @media (width >= 48rem) {
     font-size: var(--text-60);
-    line-height: 3.75rem;
+    line-height: 3.85rem;
   }
   @media (width >= 80rem) {
-    font-size: var(--text-72);
-    line-height: 4.5rem;
+    font-size: var(--text-84);
+    line-height: 5.1rem;
   }
 }
 @utility type-headline {
@@ -238,10 +251,14 @@
   font-size: var(--text-24);
   line-height: 2rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   @media (width >= 48rem) {
     font-size: var(--text-36);
-    line-height: 2.75rem;
+    line-height: 2.65rem;
+  }
+  @media (width >= 80rem) {
+    font-size: var(--text-48);
+    line-height: 3.25rem;
   }
 }
 @utility type-title {
@@ -287,6 +304,23 @@
   font-family: var(--font-sans);
   font-weight: 600;
   font-variant-numeric: tabular-nums; /* ตัวเลขกว้างเท่ากันทุกหลัก วางซ้อนกันแล้วหลักตรงกัน */
+}
+@utility type-stat {
+  /* ตัวเลขสรุปเด่นแบบ serif (ตัวเลขหลักใน hero highlights หรือตัวเลขบนการ์ด) */
+  font-family: var(--font-serif);
+  font-size: var(--text-36);
+  line-height: 2.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-kicker {
+  /* หัวข้อนำหรือป้ายบอกหมวดหมู่ระดับ editorial */
+  font-family: var(--font-sans);
+  font-size: var(--text-12);
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
 @utility type-caption {
   /* จำนวนข้าง legend, ปีของโปรเจกต์ — ขนาดเล็กสุดของระบบ */

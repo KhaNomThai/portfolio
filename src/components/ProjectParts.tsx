@@ -56,13 +56,13 @@ export function ProjectShot({
   const { src, srcSet } = mediaSources("projects", id, file, SHOT_SIZE.width);
   const demo = links.find((link) => link.kind === "demo");
   return (
-    <figure className={`pointer-events-none relative overflow-hidden rounded-control border border-rule bg-paper transition-colors duration-(--duration-base) group-hover:border-stroke group-has-[a:focus-visible]:border-stroke print:hidden ${className}`}>
-      <div aria-hidden="true" className="surface-sheen relative z-10 flex h-7 items-center gap-1.5 border-b border-rule bg-surface px-3">
-        <span className="size-2 rounded-full bg-stroke/50 transition-colors duration-(--duration-base) group-hover:bg-margin group-has-[a:focus-visible]:bg-margin" />
-        <span className="size-2 rounded-full bg-stroke/50 transition-colors duration-(--duration-base) group-hover:bg-marker group-has-[a:focus-visible]:bg-marker" />
-        <span className="size-2 rounded-full bg-stroke/50 transition-colors duration-(--duration-base) group-hover:bg-pen group-has-[a:focus-visible]:bg-pen" />
+    <figure className={`pointer-events-none relative overflow-hidden rounded-card border border-rule bg-paper shadow-elevated transition-[border-color,box-shadow] duration-(--duration-base) group-hover:border-stroke group-hover:shadow-overlay group-has-[a:focus-visible]:border-stroke print:hidden ${className}`}>
+      <div aria-hidden="true" className="surface-sheen relative z-10 flex h-8 items-center gap-1.5 border-b border-rule bg-surface-alt/80 px-3">
+        <span className="size-2 rounded-full bg-stroke/45 transition-colors duration-(--duration-base) group-hover:bg-margin group-has-[a:focus-visible]:bg-margin" />
+        <span className="size-2 rounded-full bg-stroke/45 transition-colors duration-(--duration-base) group-hover:bg-marker group-has-[a:focus-visible]:bg-marker" />
+        <span className="size-2 rounded-full bg-stroke/45 transition-colors duration-(--duration-base) group-hover:bg-pen group-has-[a:focus-visible]:bg-pen" />
         {demo && (
-          <span className="mx-auto min-w-0 truncate rounded-tag border border-rule bg-paper px-3 type-caption text-ink-muted transition-colors duration-(--duration-base) group-hover:text-ink group-has-[a:focus-visible]:text-ink">
+          <span className="mx-auto min-w-0 max-w-[65%] truncate rounded-tag border border-rule bg-surface px-3 py-0.5 type-caption text-ink-muted transition-colors duration-(--duration-base) group-hover:border-stroke/60 group-hover:text-ink group-has-[a:focus-visible]:text-ink">
             {new URL(demo.href).host}
           </span>
         )}
@@ -77,17 +77,17 @@ export function ProjectShot({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        className="shot-zoom aspect-[16/10] w-full object-cover object-top"
-        retryClassName="pointer-events-auto absolute left-2 top-9"
+        className="shot-zoom aspect-[16/10] w-full object-cover object-top motion-safe:group-hover:scale-103!"
+        retryClassName="pointer-events-auto absolute left-2 top-10"
       />
       {stamp && metric && (
-        // ตราประทับเอียงนิดหนึ่งแบบปั๊มด้วยมือ: เอียงด้วย rotate (transform) ไม่กระทบ layout
+        // ตราประทับผลการทดลองแบบแท็บกระดาษ: เอียงนิดหนึ่งด้วย rotate แล้วตั้งตรงเมื่อชี้การ์ดโดยไม่กระทบ layout
         <span
           aria-hidden="true"
-          className="absolute right-3 bottom-3 z-10 flex max-w-44 -rotate-3 flex-col rounded-control border-2 border-on-marker/70 bg-marker px-3 py-1.5 text-on-marker"
+          className="absolute right-3 bottom-3 z-10 flex max-w-48 -rotate-2 flex-col rounded-card border border-on-marker/30 bg-marker px-3.5 py-2 text-on-marker shadow-overlay ring-1 ring-on-marker/10 motion-safe:transition-transform motion-safe:duration-(--duration-base) motion-safe:ease-out motion-safe:group-hover:rotate-0"
         >
-          <span className="type-metric text-24 leading-none">{metric.value}</span>
-          <span className="mt-1 type-caption">{metric.label}</span>
+          <span className="border-b border-dashed border-on-marker/25 pb-1 type-metric text-24 leading-none">{metric.value}</span>
+          <span className="mt-1.5 type-caption font-medium">{metric.label}</span>
         </span>
       )}
     </figure>

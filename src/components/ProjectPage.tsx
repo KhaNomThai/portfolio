@@ -5,11 +5,11 @@ import { profile, projects, type Project } from "../data";
 import { linkProps } from "../lib/links";
 import { fieldPhotos, mediaSources } from "../lib/media";
 import { goTo, navigate, onRouteClick, projectPath, useProjectRoute } from "../lib/route";
-import MediaImage from "./MediaImage";
 import ErrorBoundary from "./ErrorBoundary";
 import LabFigure from "./LabFigure";
 import Lightbox, { PlayBadge } from "./Lightbox";
 import MarkedText from "./MarkedText";
+import MediaImage from "./MediaImage";
 import NewTabHint from "./NewTabHint";
 import { LinkContent, ProjectShot, ResultMark } from "./ProjectParts";
 import SkillLogo from "./SkillLogo";
@@ -60,11 +60,13 @@ export default function ProjectPage() {
         previous.focus({ preventScroll: true });
         if (document.activeElement !== previous) {
           // Chrome อาจยังเก็บ focus ไว้ใน palette จนกว่าจะถอด dialog ชั้นบนจาก top layer
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (document.activeElement === document.body && !document.querySelector("dialog[open]")) {
-              previous.focus({ preventScroll: true });
-            }
-          }));
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body && !document.querySelector("dialog[open]")) {
+                previous.focus({ preventScroll: true });
+              }
+            })
+          );
         }
       }
     }
@@ -91,7 +93,8 @@ export default function ProjectPage() {
       onKeyDown={(e) => {
         const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
         if (!step || !project || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        const target = e.target as Element;
+        if (!(e.target instanceof Element)) return;
+        const target = e.target;
         if (target.closest("dialog") !== e.currentTarget) return;
         if (target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
         e.preventDefault();
@@ -113,7 +116,7 @@ function BrokenArticle() {
   return (
     <div className="page-container grid justify-items-start gap-4 py-16">
       <h1 id={TITLE_ID} tabIndex={-1} className="type-headline text-ink outline-none">
-        This project page couldn't be displayed
+        This project page couldn&apos;t be displayed
       </h1>
       <button
         type="button"
@@ -128,12 +131,15 @@ function BrokenArticle() {
 }
 
 /**
- * แฟ้มรายงานของโปรเจกต์: หัวรายงาน (ชื่อ + แถบข้อมูล + ปุ่ม) → screenshot → บัตรดัชนีข้างจอ + เนื้อหา
+ * แฟ้มรายงานของโปรเจกต์แบบ Living Atelier Monograph:
+ * แถบกระจกฝ้าด้านบน → หัวรายงานระดับนิตยสาร → กรอบภาพผลงาน → บัตรดัชนีข้างจอ + เนื้อหาเชิงลึก → แกลเลอรี + ตัวสลับโปรเจกต์
  * บัตรดัชนีมาก่อนเนื้อหาใน DOM: มือถืออ่าน tech stack ต่อจากรูปเลย จอ lg ย้ายไปคอลัมน์ขวาและติดจอ
  */
 function ProjectArticle({ project }: { project: Project }) {
   const { id, title, category, explore } = project;
   const index = projects.indexOf(project);
+  const folio = String(index + 1).padStart(2, "0");
+  const total = String(projects.length).padStart(2, "0");
   // รูปใหญ่บนสุด: screenshot หลัก หรือรูป hero จาก gallery ของโปรเจกต์ที่ไม่ได้เป็น case study บนหน้าแรก
   // โปรเจกต์ที่มีรูปบนสุดแล้ว: หน้าจอแนวนอนอื่นใน gallery สลับดูในกรอบเดียวกันได้ (และไม่ซ้ำใน Gallery ข้างล่าง)
   // โปรเจกต์ที่ไม่มี (peak, employment-gap): กราฟจาก notebook ไม่ใช่หน้าเว็บ จึงไม่ใส่กรอบเบราว์เซอร์ อยู่ใน Gallery ตามเดิม
@@ -145,25 +151,27 @@ function ProjectArticle({ project }: { project: Project }) {
   const demo = project.links.find((link) => link.kind === "demo");
 
   return (
-    <div className="relative min-h-full">
-      <div aria-hidden="true" className="margin-line" />
-      {/* แถบบนติดหัวจอ: ปุ่มกลับต้องกดได้เสมอแม้อ่านลงไปลึกแล้ว
+    <div className="paper-grain relative min-h-full">
+      <div aria-hidden="true" className="margin-line z-10 print:hidden" />
+      {/* แถบบนกระจกฝ้าติดหัวจอ: ปุ่มกลับต้องกดได้เสมอแม้อ่านลงไปลึกแล้ว
           ไม่พิมพ์: Chrome เลื่อนของ sticky ตามตำแหน่งเลื่อนของหน้าแรกข้างหลัง แถบจึงไปทับชื่อโปรเจกต์ */}
-      <div className="sticky top-0 z-20 border-b border-rule bg-paper/90 backdrop-blur-sm print:hidden">
+      <div className="sticky top-0 z-20 border-b border-rule bg-glass backdrop-blur-md backdrop-saturate-150 print:hidden">
         <div className="page-container flex h-16 items-center justify-between gap-4">
           <button
             type="button"
             onClick={closePage}
-            className="btn-icon -ml-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 type-label text-pen transition-colors duration-(--duration-fast) hover:text-pen-hover"
+            className="btn-icon -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2.5 type-label text-pen transition-colors duration-(--duration-fast) hover:bg-surface hover:text-pen-hover"
           >
             <ChevronLeftIcon className="size-4" />
             All projects
           </button>
-          <p className="type-caption tabular-nums text-ink-muted">
+          <p className="inline-flex items-center gap-1.5 rounded-tag border border-rule bg-surface/80 px-2.5 py-1 type-caption tabular-nums text-ink-muted">
             <span className="sr-only">Project {index + 1} of {projects.length}</span>
-            <span aria-hidden="true">
-              {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+            <span aria-hidden="true" className="font-serif italic text-margin">
+              {folio}
             </span>
+            <span aria-hidden="true" className="text-stroke">/</span>
+            <span aria-hidden="true">{total}</span>
           </p>
         </div>
       </div>
@@ -172,22 +180,25 @@ function ProjectArticle({ project }: { project: Project }) {
       {/* print:pb-0: Gallery กับ nav ไม่พิมพ์ ระยะท้ายจึงล้นไปเป็นแผ่นเปล่าได้ */}
       <article className="rise-in page-container pb-16 pt-10 md:pt-16 print:pb-0">
         <header>
-          <p className="type-label text-ink-muted">{category}</p>
-          <h1 id={TITLE_ID} tabIndex={-1} className="mt-2 border-b border-margin pb-3 type-headline text-ink outline-none">
-            {title}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-margin" />
+            <p className="type-kicker text-ink-muted">{category}</p>
+          </div>
+          <h1 id={TITLE_ID} tabIndex={-1} className="mt-3 border-b border-margin pb-4 type-headline text-ink outline-none">
+            <span className="block max-w-measure">{title}</span>
           </h1>
           <MetaStrip project={project} />
           <ActionLinks links={project.links} className="mt-6" />
-          {demo?.note && <p className="mt-2 max-w-measure type-small text-ink-muted">{demo.note}</p>}
+          {demo?.note && <p className="mt-2.5 max-w-measure type-small text-ink-muted">{demo.note}</p>}
         </header>
 
         {currentShot && (
-          <div className="mt-8">
+          <div className="mt-10">
             {landscapeShots.length > 1 && (
               <div
                 role="group"
                 aria-label="Switch preview screen"
-                className="mb-3 flex flex-wrap items-center gap-1.5 print:hidden"
+                className="mb-3 flex flex-wrap items-center gap-2 print:hidden"
               >
                 {landscapeShots.map((shot, i) => (
                   <button
@@ -195,23 +206,27 @@ function ProjectArticle({ project }: { project: Project }) {
                     type="button"
                     aria-pressed={i === activeShotIndex}
                     onClick={() => setActiveShotIndex(i)}
-                    className="min-h-11 rounded-control border border-stroke bg-surface px-3 py-1 type-caption text-ink transition-colors duration-(--duration-fast) not-aria-pressed:hover:border-pen not-aria-pressed:hover:text-pen aria-pressed:border-pen aria-pressed:bg-pen aria-pressed:text-on-pen"
+                    className="min-h-11 rounded-control border px-3.5 py-1.5 type-caption font-medium transition-colors duration-(--duration-fast) not-aria-pressed:border-stroke not-aria-pressed:bg-surface not-aria-pressed:text-ink not-aria-pressed:hover:border-pen not-aria-pressed:hover:text-pen aria-pressed:border-pen aria-pressed:bg-pen aria-pressed:text-on-pen"
                   >
                     {shot.caption}
                   </button>
                 ))}
               </div>
             )}
-            <div className="group relative">
-              {/* ลิงก์ทับรูปแต่อยู่ใต้ปุ่มลองใหม่ จึงเปิดเดโมได้ทั้งพื้นที่โดยไม่ซ้อนตัวควบคุม */}
-              {demo && (
-                <a {...linkProps(demo.href)} className="absolute inset-0 z-10 rounded-tag">
-                  <span className="sr-only">{demo.label ?? "Live demo"} — {currentShot.alt}</span>
-                  <NewTabHint href={demo.href} />
-                </a>
-              )}
-              <ProjectShot priority project={project} shot={currentShot} sizes="(min-width: 75rem) 70rem, calc(100vw - 2rem)" className="" />
-              <ShotFade />
+            <div className="surface-sheen rounded-panel border border-rule bg-surface p-1.5 shadow-elevated sm:p-2 print:border-0 print:p-0 print:shadow-none">
+              <div className="group relative">
+                {/* ลิงก์ทับรูปแต่อยู่ใต้ปุ่มลองใหม่ จึงเปิดเดโมได้ทั้งพื้นที่โดยไม่ซ้อนตัวควบคุม */}
+                {demo && (
+                  <a {...linkProps(demo.href)} className="absolute inset-0 z-10 rounded-control">
+                    <span className="sr-only">
+                      {demo.label ?? "Live demo"} — {currentShot.alt}
+                    </span>
+                    <NewTabHint href={demo.href} />
+                  </a>
+                )}
+                <ProjectShot priority project={project} shot={currentShot} sizes="(min-width: 75rem) 70rem, calc(100vw - 2rem)" className="" />
+                <ShotFade />
+              </div>
             </div>
           </div>
         )}
@@ -235,7 +250,7 @@ function ProjectArticle({ project }: { project: Project }) {
             )}
             {explore?.features?.length ? (
               <Block title="Key features">
-                <ul className="grid list-disc gap-2 pl-6 type-body text-ink marker:text-ink-muted print:block print:space-y-2">
+                <ul className="grid list-disc gap-2.5 pl-6 type-body text-ink marker:text-pen print:block print:space-y-2">
                   {explore.features.map((item) => (
                     <li key={item} className="pl-1">
                       {item}
@@ -274,12 +289,12 @@ function ProjectArticle({ project }: { project: Project }) {
   );
 }
 
-/** ไล่ขอบล่างของ screenshot ให้กลืนกับกระดาษ: ตกแต่งล้วน ไม่มีข้อความทับรูป (contrast บนรูปเดาไม่ได้) */
+/** ไล่ขอบล่างของ screenshot ให้กลืนกับบัตร: ตกแต่งล้วน ไม่มีข้อความทับรูป (contrast บนรูปเดาไม่ได้) */
 function ShotFade() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 rounded-b-tag bg-linear-to-t from-paper to-transparent print:hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/5 rounded-b-control bg-linear-to-t from-paper/85 to-transparent print:hidden"
     />
   );
 }
@@ -307,19 +322,19 @@ function MetaStrip({ project }: { project: Project }) {
   const fields = metaFields(project);
   if (!fields.length) return null;
   return (
-    // ป้ายแบบตรายางบนแฟ้ม: กรอบบางบนบัตรขาว แยกช่องให้กวาดตาอ่านได้ทีละค่า
-    <dl className="mt-4 flex flex-wrap gap-2">
+    // ป้ายแบบตรายางบนแฟ้ม: กรอบบางบนบัตร alabaster แยกช่องให้กวาดตาอ่านได้ทีละค่า
+    <dl className="mt-5 flex flex-wrap gap-2.5">
       {fields.map(([label, value]) => (
-        <div key={label} className="rounded-tag border border-rule bg-surface px-3 py-1.5">
+        <div key={label} className="rounded-control border border-rule bg-surface px-3.5 py-2">
           <dt className="type-caption text-ink-muted">{label}</dt>
-          <dd className="type-small tabular-nums text-ink">{value}</dd>
+          <dd className="mt-0.5 type-small font-medium tabular-nums text-ink">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** ลิงก์แรกเป็นปุ่มหลักสี pen (data.ts: ลิงก์แรก = ลิงก์หลัก) ที่เหลือเป็นปุ่มรองแบบหมึกไหล */
+/** ลิงก์แรกเป็นปุ่มหลักสี pen พร้อมแสงฟอยล์กวาดตอนชี้ ที่เหลือเป็นปุ่มรองแบบหมึกไหล */
 function ActionLinks({ links, className }: { links: Project["links"]; className: string }) {
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
@@ -329,7 +344,7 @@ function ActionLinks({ links, className }: { links: Project["links"]; className:
           {...linkProps(link.href)}
           className={
             i === 0
-              ? "inline-flex h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift hover:bg-pen-hover"
+              ? "btn-lift btn-sheen inline-flex h-11 items-center gap-2 rounded-control bg-pen px-5 type-label text-on-pen hover:bg-pen-hover"
               : "btn-ink inline-flex h-11 items-center gap-2 rounded-control border border-stroke bg-surface px-4 type-label text-ink"
           }
         >
@@ -350,24 +365,27 @@ function IndexCard({ project: { title, tags, links } }: { project: Project }) {
   return (
     <aside
       aria-label="Project summary"
-      className="relative self-start overflow-clip rounded-card border border-rule bg-surface p-6 lg:col-start-2 lg:row-start-1 lg:[@media(min-height:46rem)]:sticky lg:[@media(min-height:46rem)]:top-24 print:static!"
+      className="surface-sheen relative self-start overflow-clip rounded-panel border border-rule bg-surface p-6 shadow-elevated lg:col-start-2 lg:row-start-1 lg:[@media(min-height:46rem)]:sticky lg:[@media(min-height:46rem)]:top-24 print:static! print:shadow-none"
     >
       {/* ความคืบหน้าการอ่านหน้านี้: มีความหมายเฉพาะตอนบัตรติดจอ (จอเล็กบัตรเลื่อนหายไปพร้อมเนื้อหา) */}
       <span aria-hidden="true" className="hidden lg:[@media(min-height:46rem)]:block">
         <span className="dossier-progress" />
       </span>
-      <h2 className="border-b border-margin pb-2 type-title text-ink">At a glance</h2>
+      <h2 className="border-b border-margin pb-2.5 type-title text-ink">At a glance</h2>
       <CardBlock label="Tech stack">
         <ul aria-label={`Tech stack of ${title}`} className="mt-3 grid gap-3 print:block print:space-y-3">
           {groupByFamily(tags).map(({ family, names }) => (
-            // สัญลักษณ์หมวดนำหน้ากลุ่มครั้งเดียว logo อยู่หน้าชื่อแต่ละตัว (ตัวที่ไม่มี logo ไม่เว้นช่อง เพราะเรียงต่อกันในบรรทัด)
+            // สัญลักษณ์หมวดนำหน้ากลุ่มครั้งเดียว logo อยู่หน้าชื่อแต่ละตัว
             <li key={family ?? "other"} className="flex items-start gap-2">
-              {family && <SkillMarker family={family} className="mt-[5px] shrink-0" />}
+              {family && <SkillMarker family={family} className="mt-1.5 shrink-0" />}
               {family && <span className="sr-only">{familyLabel(family)}: </span>}
-              <ul className="flex flex-wrap gap-x-3 gap-y-1 type-small text-ink">
+              <ul className="flex flex-wrap gap-1.5 type-caption text-ink">
                 {names.map((name) => (
-                  <li key={name} className="inline-flex items-center gap-1">
-                    <SkillLogo name={name} className="size-4" />
+                  <li
+                    key={name}
+                    className="inline-flex items-center gap-1 rounded-tag border border-rule bg-paper px-2 py-0.5"
+                  >
+                    <SkillLogo name={name} className="size-3.5" />
                     {name}
                   </li>
                 ))}
@@ -398,7 +416,7 @@ function IndexCard({ project: { title, tags, links } }: { project: Project }) {
 function CardBlock({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
   return (
     <section className={`mt-4 border-t border-rule pt-4 first-of-type:border-t-0 ${className}`}>
-      <h3 className="type-label text-ink-muted">{label}</h3>
+      <h3 className="type-kicker text-ink-muted">{label}</h3>
       {children}
     </section>
   );
@@ -423,8 +441,8 @@ function RecordTable({ project: { desc, problem, approach, marks } }: { project:
   return (
     <dl className="border-t border-rule">
       {rows.map(([label, text]) => (
-        <div key={label} className="grid gap-1 border-b border-rule py-4 md:grid-cols-[7rem_minmax(0,1fr)] md:gap-6 print:break-inside-avoid">
-          <dt className="type-label text-ink-muted">{label}</dt>
+        <div key={label} className="grid gap-1.5 border-b border-rule py-4 md:grid-cols-[7rem_minmax(0,1fr)] md:gap-6 print:break-inside-avoid">
+          <dt className="pt-0.5 type-kicker text-ink-muted">{label}</dt>
           <dd className="type-body text-ink">
             <MarkedText text={text} marks={marks} />
           </dd>
@@ -435,8 +453,7 @@ function RecordTable({ project: { desc, problem, approach, marks } }: { project:
 }
 
 /**
- * การ์ดผลลัพธ์: ตัวเลขที่วัดได้ (metric) และสรุปผล (result) จาก data.ts เท่านั้น ไม่มีทั้งสองอย่างและไม่มี labFigure = ไม่แสดง
- * ชื่อเป็นคำกลางเพราะ result มีหลายชนิด (อันดับในงานแข่ง จำนวนผู้ใช้ ผลสำรวจ) มีแค่ metric ที่เป็นผลวัดจริง จึงมีป้าย Measured เฉพาะแถวนั้น
+ * การ์ดผลลัพธ์ระดับ monograph: ตัวเลขที่วัดได้ (metric) และสรุปผล (result) จาก data.ts เท่านั้น ไม่มีทั้งสองอย่างและไม่มี labFigure = ไม่แสดง
  * บรรทัดที่มา: ใบเซอร์ (หลักฐานของผลงานแข่ง) หรือ notebook/repo เฉพาะเมื่อมี metric เพราะ repo พิสูจน์ตัวเลขที่วัดได้
  * แต่ไม่ได้พิสูจน์อันดับในงานแข่งหรือจำนวนผู้ใช้ ไม่มีหลักฐานที่ตรง = ไม่แสดงบรรทัดนี้
  */
@@ -446,37 +463,44 @@ function Outcome({ project: { year, metric, result, marks, links, labFigure } }:
     links.find((link) => link.kind === "certificate") ?? (metric ? links.find((link) => link.kind === "notebook" || link.kind === "code") : undefined);
   return (
     // มีแต่ labFigure (ซึ่งไม่พิมพ์) = ไม่พิมพ์การ์ด: ไม่อย่างนั้นเหลือกรอบที่มีแค่หัวกับปี
-    <section aria-labelledby="outcome-title" className={`rounded-card border border-rule bg-surface p-6 ${metric || result ? "print:break-inside-avoid" : "print:hidden"}`}>
-      <div className="flex items-baseline justify-between gap-4 border-b border-margin pb-2">
+    <section
+      aria-labelledby="outcome-title"
+      className={`surface-sheen rounded-panel border border-rule bg-surface p-6 shadow-elevated sm:p-8 print:shadow-none ${metric || result ? "print:break-inside-avoid" : "print:hidden"}`}
+    >
+      <div className="flex items-baseline justify-between gap-4 border-b border-margin pb-3">
         <h2 id="outcome-title" className="type-title text-ink">
           Outcome
         </h2>
-        {year && <p className="type-caption tabular-nums text-ink-muted">{year}</p>}
+        {year && (
+          <p className="rounded-tag border border-rule bg-surface-alt px-2.5 py-0.5 type-caption tabular-nums text-ink-muted">
+            {year}
+          </p>
+        )}
       </div>
       {(metric || result) && (
-        <dl className="mt-4 grid gap-4">
+        <dl className="mt-5 grid gap-5">
           {metric && (
             <div>
-              <dt className="type-label text-ink-muted">Measured</dt>
-              <dd className="mt-1">
+              <dt className="type-kicker text-ink-muted">Measured</dt>
+              <dd className="mt-1.5">
                 <ResultMark value={metric.value} className="type-headline tabular-nums" />
-                <span className="mt-1 block type-small text-ink-muted">{metric.label}</span>
+                <span className="mt-1.5 block type-small text-ink-muted">{metric.label}</span>
               </dd>
             </div>
           )}
           {result && (
             <div>
-              <dt className="type-label text-ink-muted">Result</dt>
-              <dd className="mt-1 type-body text-ink">
+              <dt className="type-kicker text-ink-muted">Result</dt>
+              <dd className="mt-1.5 type-body text-ink">
                 <MarkedText text={result} marks={marks} />
               </dd>
             </div>
           )}
         </dl>
       )}
-      {labFigure && <LabFigure figure={labFigure} startAtBeginning className="mt-4" />}
+      {labFigure && <LabFigure figure={labFigure} startAtBeginning className="mt-5" />}
       {source && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-1 border-t border-rule pt-2 type-caption text-ink-muted">
+        <p className="mt-4 flex flex-wrap items-center gap-x-1 border-t border-rule pt-3 type-caption text-ink-muted">
           Source:
           <a
             {...linkProps(source.href)}
@@ -493,7 +517,7 @@ function Outcome({ project: { year, metric, result, marks, links, labFigure } }:
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-4 type-title text-ink">{title}</h2>
+      <h2 className="mb-4 border-b border-rule pb-2 type-title text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -502,26 +526,25 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 /**
  * ขั้นตอนตามลำดับที่ข้อมูลไหลจริง: เลขขั้นในกรอบเล็ก ต่อกันด้วยเส้นแนวตั้งแบบ pipeline
  * ยังเป็น <ol> (role="list": Safari ตัดความเป็นรายการทิ้งเมื่อไม่มี list-style) screen reader จึงอ่านลำดับเอง เลขในกรอบเป็นของตกแต่ง
- * pt-1: บรรทัดแรกของข้อความ (24px) อยู่กลางกรอบเลข (32px)
  * pipeline-step (index.css): ขั้นที่ผ่านกลางจอเปลี่ยนกรอบเลขเป็นสี pen และเส้นเชื่อมสี pen ยืดตามการเลื่อน ด้วย CSS ล้วน
  */
 function Pipeline({ steps }: { steps: string[] }) {
   return (
     <ol role="list" className="grid print:block">
       {steps.map((step, i) => (
-        <li key={step} className="pipeline-step relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 pb-6 last:pb-0">
+        <li key={step} className="pipeline-step relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 pb-6 last:pb-0">
           {i < steps.length - 1 && (
-            <span aria-hidden="true" className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-rule">
+            <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.125rem] w-px -translate-x-1/2 bg-rule">
               <span className="pipeline-fill" />
             </span>
           )}
           <span
             aria-hidden="true"
-            className="pipeline-num flex size-8 items-center justify-center rounded-control border border-rule bg-surface type-label tabular-nums text-ink"
+            className="pipeline-num flex size-9 items-center justify-center rounded-control border border-rule bg-surface type-label tabular-nums text-ink"
           >
             {String(i + 1).padStart(2, "0")}
           </span>
-          <p className="pt-1 type-body text-ink">{step}</p>
+          <p className="pt-1.5 type-body text-ink">{step}</p>
         </li>
       ))}
     </ol>
@@ -558,21 +581,21 @@ function Decisions({ items }: { items: string[] }) {
       {items.map((item) => {
         const parts = splitDecision(item);
         return (
-          <li key={item} className="rounded-card border border-rule bg-surface p-5">
-            <dl className="grid gap-3">
+          <li key={item} className="surface-sheen rounded-panel border border-rule bg-surface p-5 sm:p-6">
+            <dl className="grid gap-3.5">
               {/* ลูกของ <dl> ต้องเป็น dt/dd หรือ div ที่มีแค่ dt/dd: ไอคอนจึงอยู่ใน dt แล้วลอยไปช่องซ้าย (div ซ้อนทำให้ screen reader ไม่จับคู่คำกับความหมาย) */}
-              <div className={`relative pl-8 ${parts ? "border-b border-margin pb-3" : ""}`}>
-                <dt className="type-label text-ink-muted">
-                  <TradeOffIcon className="absolute top-0.5 left-0 size-5" />
+              <div className={`relative pl-8 ${parts ? "border-b border-margin pb-3.5" : ""}`}>
+                <dt className="type-kicker text-ink-muted">
+                  <TradeOffIcon className="absolute top-0 left-0 size-5 text-pen" />
                   Decision
                 </dt>
-                <dd className="mt-1 type-body text-ink">{parts ? parts[0] : item}</dd>
+                <dd className="mt-1.5 type-body text-ink">{parts ? parts[0] : item}</dd>
               </div>
               {parts && (
                 <div className="pl-8">
-                  <dt className="type-label text-ink-muted">Why</dt>
+                  <dt className="type-kicker text-ink-muted">Why</dt>
                   {/* ตัดมาจากกลางประโยคจึงขึ้นต้นด้วยตัวเล็ก: ทำตัวแรกให้ใหญ่ตอนแสดงผลเท่านั้น ข้อความใน data.ts ไม่เปลี่ยน */}
-                  <dd className="mt-1 type-body text-ink first-letter:uppercase">{parts[1]}</dd>
+                  <dd className="mt-1.5 type-body text-ink first-letter:uppercase">{parts[1]}</dd>
                 </div>
               )}
             </dl>
@@ -604,9 +627,14 @@ function Gallery({ project: { id, title }, exclude }: { project: Project; exclud
 
   return (
     // ไม่พิมพ์: หน้าพิมพ์เป็นเอกสารข้อความ และ Safari พิมพ์รูป lazy ที่ยังไม่เลื่อนถึงเป็นกรอบเปล่า
-    <section className="mt-16 print:hidden">
-      <h2 className="mb-4 type-title text-ink">Gallery</h2>
-      <ul className={`grid gap-4 ${photos.length % 3 === 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+    <section className="mt-16 border-t border-rule pt-12 print:hidden">
+      <div className="mb-6 flex items-baseline justify-between gap-4">
+        <h2 className="type-title text-ink">Gallery</h2>
+        <p className="type-caption tabular-nums text-ink-muted">
+          {photos.length} {photos.length === 1 ? "item" : "items"}
+        </p>
+      </div>
+      <ul className={`grid gap-5 ${photos.length % 3 === 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {photos.map((photo, index) => (
           <li key={photo.file} className="relative">
             <MediaImage
@@ -618,20 +646,20 @@ function Gallery({ project: { id, title }, exclude }: { project: Project; exclud
               height={photo.height}
               loading="lazy"
               decoding="async"
-              className="h-auto w-full rounded-tag"
+              className="h-auto w-full rounded-card border border-rule"
               retryClassName="absolute left-3 top-3"
               wrap={(image) => (
                 <button
                   type="button"
                   onClick={() => setPhotoIndex(index)}
-                  className="flex h-full w-full flex-col cursor-zoom-in rounded-card border border-rule bg-surface p-2 text-left transition-colors duration-(--duration-base) hover:border-stroke"
+                  className="surface-sheen flex h-full w-full cursor-zoom-in flex-col rounded-panel border border-rule bg-surface p-2.5 text-left transition-[border-color,box-shadow,translate] duration-(--duration-base) ease-out hover:border-stroke hover:shadow-elevated motion-safe:hover:-translate-y-0.5"
                 >
                   <span className="sr-only">{photo.video ? "Play video: " : "View larger: "}</span>
-                  <span className="relative block w-full">
+                  <span className="relative block w-full overflow-hidden rounded-card">
                     {image}
                     {photo.video && <PlayBadge />}
                   </span>
-                  <span className="mt-2 block px-1 type-small text-ink">{photo.caption}</span>
+                  <span className="mt-2.5 block px-1.5 pb-1 type-small text-ink">{photo.caption}</span>
                 </button>
               )}
             />
@@ -645,10 +673,9 @@ function Gallery({ project: { id, title }, exclude }: { project: Project; exclud
 
 /**
  * ไปโปรเจกต์ก่อน/ถัดไปโดยแทนที่ history: ปุ่ม back ของเบราว์เซอร์ยังพากลับหน้าแรกในครั้งเดียว
- * บัตรมีขอบ: ชี้หรือ focus แล้วขอบเข้ม ลูกศรขยับไปทางที่จะไป (ปิดเมื่อลดการเคลื่อนไหว) ชื่อขีดเส้นใต้
+ * บัตรมีขอบ: ชี้หรือ focus แล้วขอบเปลี่ยนเป็นสี pen พร้อมเงา elevated ลูกศรขยับไปทางที่จะไป (ปิดเมื่อลดการเคลื่อนไหว)
  * จอเล็กทั้งสองใบมีลูกศรซ้ายชื่อจึงเริ่มแนวเดียวกัน จอ sm ขึ้นไป Next ชิดขวาตามทิศ
  * รูปย่อ: screenshot หลักหรือรูป hero ของโปรเจกต์ปลายทาง (alt ว่าง: ชื่อในลิงก์บอกแล้ว) ไม่มีรูป = ไม่มีช่องรูป ไม่วาดรูปแทน
- * กดแล้วยุบนิดหนึ่งแบบปุ่มอื่นของเว็บ (ปิดเมื่อลดการเคลื่อนไหว)
  */
 function PagerLink({ project, direction }: { project: Project; direction: "Previous" | "Next" }) {
   const next = direction === "Next";
@@ -660,7 +687,7 @@ function PagerLink({ project, direction }: { project: Project; direction: "Previ
       href={projectPath(project.id)}
       onClick={(e) => onRouteClick(e, { replace: true })}
       aria-keyshortcuts={next ? "ArrowRight" : "ArrowLeft"}
-      className={`group flex min-h-11 items-center gap-3 rounded-card border border-rule bg-surface p-4 transition-[border-color,scale] duration-(--duration-fast) hover:border-stroke focus-visible:border-stroke motion-safe:active:scale-97 ${next ? "sm:col-start-2 sm:flex-row-reverse sm:text-right" : ""}`}
+      className={`surface-sheen group flex min-h-11 items-center gap-4 rounded-panel border border-rule bg-surface p-4 transition-[border-color,box-shadow,scale] duration-(--duration-fast) hover:border-pen hover:shadow-elevated focus-visible:border-pen focus-visible:shadow-elevated motion-safe:active:scale-97 ${next ? "sm:col-start-2 sm:flex-row-reverse sm:text-right" : ""}`}
     >
       <Icon
         className={`size-5 shrink-0 text-pen transition-transform duration-(--duration-fast) ${next ? "motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" : "motion-safe:group-hover:-translate-x-1 motion-safe:group-focus-visible:-translate-x-1"}`}
@@ -675,12 +702,12 @@ function PagerLink({ project, direction }: { project: Project; direction: "Previ
           height={SHOT_SIZE.height}
           loading="lazy"
           decoding="async"
-          className="aspect-[16/10] w-24 shrink-0 rounded-tag border border-rule object-cover object-top"
+          className="aspect-[16/10] w-24 shrink-0 rounded-control border border-rule object-cover object-top"
         />
       )}
-      <span className="min-w-0">
-        <span className="block type-caption text-ink-muted">{direction}</span>
-        <span className="type-title text-ink decoration-pen decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
+      <span className="min-w-0 flex-1">
+        <span className="block type-kicker text-ink-muted">{direction}</span>
+        <span className="mt-0.5 block type-title text-ink decoration-pen decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
           {project.title}
         </span>
       </span>

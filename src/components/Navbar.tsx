@@ -12,9 +12,9 @@ import { CloseIcon, DownloadIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from
 /** ค่าคงที่ระดับ module → observer ของ scroll-spy ไม่ถูกสร้างใหม่ทุก render */
 const SPY_IDS = [TOP_ID, ...SECTIONS.map((s) => s.id)];
 
-/** ปุ่มไอคอนในแถบบน: 44×44px ตาม --target-min กดง่ายบนจอสัมผัส */
-const ICON_BUTTON =
-  "btn-icon flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-ink";
+/** ปุ่มไอคอนในแถบบน: 44×44px ตาม --target-min กดง่ายบนจอสัมผัส (กำหนดความโค้งแยกตามปุ่ม) */
+const ICON_BUTTON_BASE =
+  "btn-icon flex size-11 shrink-0 items-center justify-center text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-ink";
 
 export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const [scrolled, setScrolled] = useState(false);
@@ -57,6 +57,8 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
   const dark = theme === "dark";
   const logoClicks = useRef({ count: 0, timer: 0 });
 
+  useEffect(() => () => window.clearTimeout(logoClicks.current.timer), []);
+
   const handleLogoClick = () => {
     closeMenu();
     window.clearTimeout(logoClicks.current.timer);
@@ -72,11 +74,14 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
   };
 
   return (
-    // ตอนเลื่อน: กระจกฝ้า (paper โปร่งแสง + blur) เนื้อหาที่เลื่อนผ่านใต้ navbar ยังเห็นเป็นเงาจาง ๆ แต่ไม่แย่งสายตาจากเมนู
+    // ด้านบนสุดโปร่งให้เห็นกราฟและ Aurora หลัง Hero พอเลื่อนลงจึงลอยเป็นแถบกระจกฝ้า (floating dock) บนจอ lg+ และเต็มความกว้างบนจอเล็ก
+    // ใช้ translate แทน margin เพื่อให้เลื่อนด้วย GPU โดยไม่คำนวณ layout ใหม่ทุกจังหวะเลื่อน
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-(--duration-base) print:hidden ${
-        solid ? "border-rule bg-glass backdrop-blur-md backdrop-saturate-150" : "border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[translate,background-color,border-color,box-shadow,border-radius] duration-(--duration-base) ease-out motion-reduce:transition-none lg:mx-auto lg:max-w-page lg:border print:hidden ${
+        solid
+          ? "border-rule bg-glass shadow-elevated backdrop-blur-md backdrop-saturate-150 lg:translate-y-3 lg:rounded-panel"
+          : "border-transparent"
       }`}
     >
       <div className="page-container flex h-(--nav-height) items-center justify-between gap-3">
@@ -94,7 +99,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
                 <a
                   href={`#${id}`}
                   aria-current={active === id ? "true" : undefined}
-                  className="relative flex min-h-11 items-center rounded-control px-3 type-small text-ink-muted transition-colors duration-(--duration-fast) hover:text-ink aria-[current=true]:text-ink"
+                  className="relative flex min-h-11 items-center rounded-control px-3 type-small font-medium text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface-alt/50 hover:text-ink aria-[current=true]:bg-surface-alt/70 aria-[current=true]:font-semibold aria-[current=true]:text-ink"
                 >
                   {label}
                   {/* เส้นปากกาลายมือ (nav-scribble ใน index.css): ชี้แล้ววาดสี pen ส่วน section ที่กำลังอ่านค้างเส้นสีแดงไว้ */}
@@ -112,22 +117,40 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={onOpenPalette} aria-keyshortcuts="Meta+K Control+K" className={ICON_BUTTON}>
-            <SearchIcon className="size-5" />
+        <div className="flex items-center gap-1.5">
+          {/* ปุ่ม Command Palette: มือถือเป็นปุ่มไอคอน 44px จอ md ขึ้นไปเป็นแคปซูลค้นหาพร้อมแป้นคีย์ลัดแบบ tactile (ยังคงพื้นที่กด 44px ด้วย ::after) */}
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-keyshortcuts="Meta+K Control+K"
+            className="group relative flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) hover:bg-surface-alt/70 hover:text-ink md:h-10 md:w-auto md:gap-2.5 md:border md:border-rule md:bg-surface/85 md:pl-3.5 md:pr-2 md:hover:border-pen/50 md:hover:bg-surface md:hover:shadow-elevated after:absolute after:inset-x-0 after:top-1/2 after:h-(--target-min) after:-translate-y-1/2"
+          >
+            <SearchIcon className="size-5 text-ink-muted transition-colors duration-(--duration-fast) group-hover:text-pen md:size-4" />
+            <span aria-hidden="true" className="hidden type-small text-ink-muted transition-colors duration-(--duration-fast) group-hover:text-ink md:inline">
+              Search…
+            </span>
+            <kbd
+              aria-hidden="true"
+              className="kbd-cap hidden rounded-full border border-rule bg-surface-alt px-2 py-0.5 type-caption font-semibold text-ink-muted transition-colors duration-(--duration-fast) group-hover:border-pen/30 group-hover:text-ink md:inline-flex md:items-center"
+            >
+              {PALETTE_SHORTCUT}
+            </kbd>
             <span className="sr-only">Search and quick actions ({PALETTE_SHORTCUT})</span>
           </button>
           {/* toggle button: aria-pressed บอกสถานะ ส่วนชื่อปุ่มคงที่ ("Dark theme") ตามแนวทาง WAI-ARIA */}
-          <button type="button" onClick={toggleTheme} aria-pressed={dark} className={ICON_BUTTON}>
+          <button type="button" onClick={toggleTheme} aria-pressed={dark} className={`${ICON_BUTTON_BASE} rounded-full`}>
             {dark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
             <span className="sr-only">Dark theme</span>
           </button>
           <a
             href={CV_URL}
             download={CV_FILENAME}
-            className="ml-2 hidden h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift hover:bg-pen-hover sm:inline-flex"
+            className="group ml-1.5 hidden h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift btn-sheen hover:bg-pen-hover sm:inline-flex"
           >
-            <DownloadIcon className="size-4" />
+            <span aria-hidden="true" className="dl-icon-slide size-4">
+              <DownloadIcon />
+              <DownloadIcon />
+            </span>
             Resume
             <span className="sr-only">(PDF)</span>
           </a>
@@ -137,7 +160,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className={`${ICON_BUTTON} lg:hidden`}
+            className={`${ICON_BUTTON_BASE} rounded-control lg:hidden`}
           >
             {menuOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
             <span className="sr-only">Menu</span>

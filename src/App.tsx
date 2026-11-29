@@ -4,6 +4,7 @@ import CommandPalette from "./components/CommandPalette";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
+import PointerAura from "./components/PointerAura";
 import ToastProvider from "./components/Toast";
 import { projects } from "./data";
 import { navigate, useProjectRoute } from "./lib/route";
@@ -62,7 +63,7 @@ export default function App() {
     <ToastProvider>
       <ProjectFilterContext.Provider value={projectFilter}>
         {/* overflow-x-clip (ไม่ใช่ hidden) → ไม่กลายเป็น scroll container จึงไม่ตัดเนื้อหาตอนพิมพ์ */}
-        <div className={homeReady ? "relative flex min-h-dvh flex-col overflow-x-clip bg-paper text-ink" : undefined}>
+        <div className={homeReady ? "paper-grain relative flex min-h-dvh flex-col overflow-x-clip bg-paper text-ink" : undefined}>
           {homeReady && <>
             <a
               href="#main"
@@ -70,6 +71,8 @@ export default function App() {
             >
               Skip to content
             </a>
+            <PointerAura />
+            <div aria-hidden="true" className="scroll-progress-bar print:hidden" />
             {/* เส้น margin สีแดงของหน้าสมุด: อยู่เหนือ navbar (z สูงกว่า) เส้นจึงต่อกันตลอดหน้า และไม่รับการคลิก */}
             <div aria-hidden="true" className="margin-line z-[60] print:hidden" />
 

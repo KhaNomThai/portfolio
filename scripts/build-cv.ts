@@ -223,12 +223,12 @@ ${fontFaceCss(["Newsreader Static", "IBM Plex Sans Static"])}
    pdftotext ได้ footer ต่อท้ายเนื้อหาของหน้านั้นพอดี ขอบล่าง 16mm แล้ววางข้อความชิดบนของ margin box: ขอบล่างของตัวอักษรห่างขอบกระดาษราว 10.5mm */
 @page { size: A4; margin: 12mm 15mm 16mm;
   @bottom-left { content: url("${kFooterUri}") "${esc(profile.name)} · ${esc(shortUrl(profile.siteUrl))}"; vertical-align: top; padding-top: 1.5mm;
-    font: 7pt "IBM Plex Sans Static", sans-serif; color: #4b5568; }
+    font: 7pt "IBM Plex Sans Static", sans-serif; color: #4a5162; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); vertical-align: top; padding-top: 1.5mm;
-    font: 7pt "IBM Plex Sans Static", sans-serif; color: #4b5568; } }
+    font: 7pt "IBM Plex Sans Static", sans-serif; color: #4a5162; } }
 /* ระยะห่างมี 4 ขั้นเท่านั้น: ระหว่าง bullet / หัวรายการ→เนื้อหา / ระหว่างรายการ / ก่อนหัว section */
 :root { --s1: 1.5pt; --s2: 3pt; --s3: 7pt; --s4: 13pt;
-  --ink: #141b2b; --muted: #4b5568; --faint: #7e899a; --rule: #d5dce6; --paper: #f2f5f9; --pen: #2343c4; --marker: #ffe566; --margin: #d9464e; }
+  --ink: #141b2b; --muted: #4a5162; --faint: #767168; --rule: #d9d2c5; --paper: #f5f2eb; --pen: #2343c4; --marker: #f7dc52; --margin: #c43038; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 p, li > span { text-wrap: pretty; }
 html { font-family: "IBM Plex Sans Static", sans-serif; font-size: 8.6pt; line-height: 1.4; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }

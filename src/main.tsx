@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LazyMotion, MotionConfig } from "framer-motion";
 // Newsreader แบบมีแกน optical size: ตัวใหญ่ (ชื่อใน hero) ได้รูปตัวที่ออกแบบมาสำหรับขนาดนั้น คมและแน่นกว่า
+// ไม่ import ไฟล์ italic แยก: เลขบทตกแต่งใช้ตัวเอียงจากฟอนต์ upright ที่ preload แล้ว ลดโหลด 147 KB บนมือถือ
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/ibm-plex-sans";
 // ก่อน App: theme.ts อ่าน token --color-paper ตอน import

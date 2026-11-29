@@ -109,7 +109,7 @@ function projectPages(): Plugin {
           const imagePath = `projects/${id}/preview.jpg`
           mkdirSync(resolve(dist, 'projects', id), { recursive: true })
           await sharp(resolve('src/assets/images/projects', id, `${shot.file}-${SHOT_SIZE.width}.webp`))
-            .resize(1200, 630, { fit: 'contain', background: '#f6f8fb' })
+            .resize(1200, 630, { fit: 'contain', background: '#f5f2eb' })
             .jpeg({ quality: 82 })
             .toFile(resolve(dist, imagePath))
           html = swap(html, meta('og:image'), `${profile.siteUrl}/${imagePath}`)

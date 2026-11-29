@@ -98,8 +98,8 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-const PAPER_LIGHT = luminance("f6f8fb");
-const PAPER_DARK = luminance("0b0f17");
+const PAPER_LIGHT = luminance("f5f2eb");
+const PAPER_DARK = luminance("070b14");
 
 /**
  * สีแบรนด์แยกตามโหมด: สีที่กลืนกับกระดาษ (เช่น Unity สีขาวบนพื้นสว่าง, NumPy น้ำเงินเข้มบนพื้นมืด)

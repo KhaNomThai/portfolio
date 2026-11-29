@@ -192,12 +192,12 @@ export default function CommandPalette({ open, onClose }: Props) {
       onClick={(e) => {
         if (downOnBackdrop.current && e.target === e.currentTarget) dialogRef.current?.close();
       }}
-      // ลอยเหนือหน้า → shadow-overlay; ฉากหลังใช้สี paper โปร่ง จึงจางเนื้อหาได้ทั้งโหมดสว่างและมืดโดยไม่ต้องมีสีใหม่
-      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden overscroll-contain rounded-card border border-rule bg-surface p-0 text-ink shadow-overlay backdrop:bg-paper/70 backdrop:backdrop-blur-sm"
+      // ลอยเหนือหน้า → shadow-overlay + rounded-panel + surface-sheen; ฉากหลังใช้ paper โปร่งกับ blur
+      className="surface-sheen m-auto mt-[12vh] w-[min(38rem,calc(100vw-2rem))] overflow-hidden overscroll-contain rounded-panel border border-rule bg-surface/95 p-0 text-ink shadow-overlay backdrop-blur-md backdrop:bg-paper/75 backdrop:backdrop-blur-sm"
     >
-      {/* input ไม่มีวง focus ของตัวเอง (กินพื้นที่ทั้งแถว) จึงให้เส้นใต้แถวเป็นสี pen แทนตอนพิมพ์อยู่ */}
-      <div className="flex items-center gap-3 border-b border-rule px-4 focus-within:border-pen">
-        <SearchIcon className="size-5 shrink-0 text-ink-muted" />
+      {/* หัวช่องค้นหา: input ไม่มีวง focus ของตัวเอง จึงให้เส้นใต้เปลี่ยนสีเป็น pen ตอนพิมพ์อยู่ */}
+      <div className="group flex items-center gap-3 border-b border-rule px-4 py-1 transition-colors duration-(--duration-fast) focus-within:border-pen">
+        <SearchIcon className="size-5 shrink-0 text-ink-muted transition-colors duration-(--duration-fast) group-focus-within:text-pen" />
         <input
           type="text"
           role="combobox"
@@ -206,7 +206,7 @@ export default function CommandPalette({ open, onClose }: Props) {
           aria-autocomplete="list"
           aria-activedescendant={active ? `${listId}-${active.id}` : undefined}
           aria-label="Search commands"
-          placeholder="Search commands…"
+          placeholder="Search sections, projects, skills or actions…"
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -215,13 +215,13 @@ export default function CommandPalette({ open, onClose }: Props) {
             setActiveIndex(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-14 min-w-0 flex-1 bg-transparent type-body text-ink outline-none placeholder:text-ink-muted"
+          className="h-12 min-w-0 flex-1 bg-transparent type-body text-ink outline-none placeholder:text-ink-muted"
         />
         <button
           type="button"
           aria-label="Close command menu"
           onClick={() => dialogRef.current?.close()}
-          className="flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted hover:bg-paper hover:text-ink"
+          className="btn-icon flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface-alt hover:text-ink"
         >
           <CloseIcon className="size-5" />
         </button>
@@ -238,36 +238,47 @@ export default function CommandPalette({ open, onClose }: Props) {
               aria-selected={selected}
               onPointerMove={() => setActiveIndex(results.indexOf(command))}
               onClick={() => run(command)}
-              // พื้น paper บน surface ต่างกันแค่ราว 1.1:1 จึงมีขีด pen ด้านซ้ายบอกตัวที่เลือกด้วย (ขอบมีตลอดแต่โปร่ง แถวจึงไม่ขยับ)
-              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control border-l-2 px-3 type-small ${
-                selected ? "border-pen bg-paper text-ink" : "border-transparent text-ink-muted"
+              // รางสี pen ด้านซ้าย + พื้น surface-alt (recessed folio tray) ช่วยให้แถวที่เลือกแยกจากพื้น surface ชัดในทั้งสองธีม
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control border-l-2 px-3 py-1.5 type-small transition-colors duration-(--duration-fast) ${
+                selected ? "border-pen bg-surface-alt text-ink" : "border-transparent text-ink-muted hover:text-ink"
               }`}
             >
-              <command.Icon className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1 py-1">
+              <command.Icon className={`size-4 shrink-0 ${selected ? "text-pen" : ""}`} />
+              <span className="min-w-0 flex-1 py-0.5 font-medium">
                 {command.label}
                 {command.external && <span className="sr-only"> (opens in a new tab)</span>}
               </span>
-              <span className="max-w-[45%] truncate type-caption text-ink-muted">{command.hint}</span>
+              <span className="max-w-[45%] truncate rounded-tag border border-rule bg-paper px-2 py-0.5 type-caption text-ink-muted">
+                {command.hint}
+              </span>
             </li>
           );
         })}
       </ul>
       {/* role="status" ต้องอยู่ใน DOM ตลอด screen reader ถึงจะอ่านข้อความที่ใส่เข้ามาทีหลัง */}
-      <p role="status" className={results.length === 0 ? "px-4 pb-8 pt-6 type-small text-ink-muted" : "sr-only"}>
+      <p role="status" className={results.length === 0 ? "px-5 pb-8 pt-6 text-center type-small text-ink-muted" : "sr-only"}>
         {results.length === 0 && `No results for “${query}”. Try a section name, “email” or “resume”.`}
       </p>
 
       {/* เฉพาะเครื่องที่มีเมาส์/ทัชแพด: จอสัมผัสไม่มีปุ่มเหล่านี้ */}
-      <div aria-hidden="true" className="hidden gap-4 border-t border-rule px-4 py-3 type-caption text-ink-muted pointer-fine:flex">
-        <span>
-          <kbd>↑</kbd> <kbd>↓</kbd> to navigate
-        </span>
-        <span>
-          <kbd>↵</kbd> to select
-        </span>
-        <span>
-          <kbd>esc</kbd> to close
+      <div
+        aria-hidden="true"
+        className="hidden flex-wrap items-center justify-between gap-4 border-t border-rule bg-surface-alt/50 px-4 py-2.5 type-caption text-ink-muted pointer-fine:flex"
+      >
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="rounded-tag border border-stroke bg-surface px-1.5 py-0.5 text-ink">↑</kbd>
+            <kbd className="rounded-tag border border-stroke bg-surface px-1.5 py-0.5 text-ink">↓</kbd>
+            <span>navigate</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="rounded-tag border border-stroke bg-surface px-1.5 py-0.5 text-ink">↵</kbd>
+            <span>select</span>
+          </span>
+        </div>
+        <span className="inline-flex items-center gap-1.5">
+          <kbd className="rounded-tag border border-stroke bg-surface px-1.5 py-0.5 text-ink">esc</kbd>
+          <span>close</span>
         </span>
       </div>
     </dialog>

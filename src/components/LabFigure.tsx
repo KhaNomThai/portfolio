@@ -16,7 +16,7 @@ export default function LabFigure({ figure, className = "", startAtBeginning = f
   return (
     // กราฟเป็นส่วนเสริมของการ์ด: พังแล้วหายไปใบเดียว การ์ดยังอ่านได้ครบ
     <ErrorBoundary>
-      <div className={`relative z-10 rounded-control border border-rule bg-paper p-3.5 print:hidden ${className}`}>
+      <div className={`surface-sheen relative z-10 rounded-card border border-rule bg-surface-alt/55 p-4 print:hidden ${className}`}>
         {figure.kind === "models" && <ModelsFigure figure={figure} />}
         {figure.kind === "benchmark" && <BenchmarkFigure figure={figure} />}
         {figure.kind === "dumbbell" && <DumbbellFigure figure={figure} />}
@@ -82,11 +82,11 @@ function ModelsFigure({ figure }: { figure: Extract<ProjectLabFigure, { kind: "m
         {current.name}. {current.primaryLabel}: {current.primaryValue}. {current.secondaryLabel}: {current.secondaryValue}.
       </p>
       <dl className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-tag border border-rule bg-surface px-3 py-2">
+        <div className="rounded-control border border-rule bg-surface px-3 py-2.5 shadow-elevated">
           <dt className="type-caption text-ink-muted">{current.primaryLabel}</dt>
-          <dd className="mt-0.5 break-words type-title tabular-nums text-ink">{current.primaryValue}</dd>
+          <dd className="mt-0.5 break-words type-title tabular-nums text-pen">{current.primaryValue}</dd>
         </div>
-        <div className="rounded-tag border border-rule bg-surface px-3 py-2">
+        <div className="rounded-control border border-rule bg-surface px-3 py-2.5 shadow-elevated">
           <dt className="type-caption text-ink-muted">{current.secondaryLabel}</dt>
           <dd className="mt-0.5 break-words type-small font-semibold tabular-nums text-ink">{current.secondaryValue}</dd>
         </div>
@@ -121,7 +121,7 @@ function BenchmarkFigure({ figure }: { figure: Extract<ProjectLabFigure, { kind:
       <p role="status" className="sr-only">
         {current.name}. {rows.map(({ label, value, baseline }) => `${label}: ${value}%, baseline ${baseline}%.`).join(" ")}
       </p>
-      <div className="grid gap-2.5 rounded-tag border border-rule bg-surface p-2.5">
+      <div className="grid gap-2.5 rounded-control border border-rule bg-surface p-3 shadow-elevated">
         {rows.map((row) => {
           const diff = row.value - row.baseline;
           return (
@@ -181,7 +181,7 @@ function GaugeFigure({ figure }: { figure: Extract<ProjectLabFigure, { kind: "ga
         </div>
       </FigureHeader>
 
-      <div className="rounded-tag border border-rule bg-surface px-2.5 pt-2.5">
+      <div className="rounded-control border border-rule bg-surface px-3 pt-3 shadow-elevated">
         {/* ป้ายตัวเลขวางตรงตำแหน่ง tick จริง (ไม่ใช่ justify-between) */}
         <div aria-hidden="true" className="relative h-4 type-caption tabular-nums text-ink-muted">
           <span className="absolute left-0">0</span>
@@ -240,7 +240,7 @@ function DumbbellFigure({ figure }: { figure: Extract<ProjectLabFigure, { kind: 
         </div>
       </FigureHeader>
 
-      <ul className="grid gap-1.5 rounded-tag border border-rule bg-surface p-2.5">
+      <ul className="grid gap-1.5 rounded-control border border-rule bg-surface p-3 shadow-elevated">
         {figure.rows.map((row) => {
           const left = toPct(Math.min(row.student, row.model));
           const right = toPct(Math.max(row.student, row.model));
@@ -301,7 +301,7 @@ function MstFigure({ figure, startAtBeginning }: { figure: Extract<ProjectLabFig
         </div>
       </FigureHeader>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-tag border border-rule bg-surface px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-rule bg-surface px-3.5 py-2.5 shadow-elevated">
         <svg viewBox="0 0 190 96" aria-hidden="true" className="h-[5rem] w-40 shrink-0 overflow-visible">
           {figure.edges.map((e) => {
             const u = node(e.from);
@@ -314,7 +314,7 @@ function MstFigure({ figure, startAtBeginning }: { figure: Extract<ProjectLabFig
                   y1={u.y}
                   x2={v.x}
                   y2={v.y}
-                  className={inTree ? "stroke-pen" : "stroke-stroke"}
+                  className={inTree ? "stroke-pen [filter:drop-shadow(0_0_3px_var(--color-glow))]" : "stroke-stroke"}
                   strokeWidth={inTree ? 2.5 : 1.25}
                   strokeDasharray={inTree ? undefined : "3 3"}
                 />

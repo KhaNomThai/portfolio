@@ -25,29 +25,29 @@ body {
   /* facts ยาวกว่าคอลัมน์ข้อความ จึงให้แถวนี้กินเต็มความกว้างใต้ชื่อและรูป ไม่อย่างนั้นจะดันรูปไปชนขอบขวา */
   position: relative; display: grid; grid-template-columns: 1fr 260px; column-gap: 56px; align-content: center; align-items: center;
   padding: 0 84px 0 124px;
-  font-family: "IBM Plex Sans", sans-serif; color: #141b2b; background: #f6f8fb;
+  font-family: "IBM Plex Sans", sans-serif; color: #141b2b; background: #f5f2eb;
 }
 /* กระดาษกราฟเริ่มที่เส้น margin สีแดง (x = 96) แล้วจางไปทางขวาล่าง */
 body::before {
   content: ""; position: absolute; inset: 0 0 0 96px;
-  background-image: linear-gradient(#dce3ed 1px, transparent 1px), linear-gradient(90deg, #dce3ed 1px, transparent 1px);
+  background-image: linear-gradient(#e4ded2 1px, transparent 1px), linear-gradient(90deg, #e4ded2 1px, transparent 1px);
   background-size: 24px 24px;
   -webkit-mask-image: linear-gradient(135deg, black 35%, transparent 85%);
 }
-body::after { content: ""; position: absolute; top: 0; bottom: 0; left: 96px; width: 2px; background: #d9464e; }
+body::after { content: ""; position: absolute; top: 0; bottom: 0; left: 96px; width: 2px; background: #c43038; }
 .text { position: relative; z-index: 1; max-width: 760px; }
 .logo { display: block; width: 52px; height: 52px; margin-left: -4px; }
 h1 { margin-top: 14px; font-family: "Newsreader", serif; font-weight: 500; font-size: 76px; line-height: 0.98; letter-spacing: -0.015em; }
 .focus { margin-top: 18px; font-family: "Newsreader", serif; font-weight: 600; font-size: 28px; line-height: 1.2; }
-.role { margin-top: 4px; font-size: 19px; color: #4b5568; }
-.stamp { display: inline-block; margin-top: 14px; padding: 5px 12px; border: 1.5px solid #7e899a; border-radius: 4px; font-size: 18px; font-weight: 600; }
+.role { margin-top: 4px; font-size: 19px; color: #4a5162; }
+.stamp { display: inline-block; margin-top: 14px; padding: 5px 12px; border: 1.5px solid #767168; border-radius: 4px; font-size: 18px; font-weight: 600; }
 .facts { grid-column: 1 / -1; position: relative; z-index: 1; display: flex; gap: 32px; margin-top: 30px; white-space: nowrap; }
 .fact b { display: block; font-family: "Newsreader", serif; font-weight: 600; font-size: 24px; line-height: 1.2; }
-.fact b mark { background: #ffe566; color: #141b2b; padding: 0 4px; border-radius: 2px; }
-.fact span { display: block; margin-top: 4px; font-size: 16px; color: #4b5568; }
+.fact b mark { background: #f7dc52; color: #141b2b; padding: 0 4px; border-radius: 2px; }
+.fact span { display: block; margin-top: 4px; font-size: 16px; color: #4a5162; }
 .side { position: relative; z-index: 1; flex: none; width: 260px; }
-.photo { display: block; width: 260px; height: 260px; border-radius: 8px; border: 1px solid #d5dce6; object-fit: cover; }
-.url { margin-top: 12px; font-size: 17px; color: #4b5568; }
+.photo { display: block; width: 260px; height: 260px; border-radius: 8px; border: 1px solid #d9d2c5; object-fit: cover; }
+.url { margin-top: 12px; font-size: 17px; color: #4a5162; }
 </style>
 </head>
 <body>

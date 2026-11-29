@@ -9,63 +9,49 @@ type Props = {
 };
 
 /**
- * หัว section ชั้นเดียว: ชื่อเดียวกับเมนู (จาก config/sections.ts) + บรรทัดนำถ้ามี
- * ไม่ซ้อนป้าย/เลขลำดับ/subtitle หลายชั้นในแนวข้อความ เพราะทุกคำที่อยู่ก่อนเนื้อหาคือสิ่งที่ recruiter ต้องอ่านผ่านก่อน
- * (เลขหน้าอยู่ในช่อง margin แยกออกไป)
- * เส้นบน section คือเส้นบรรทัดของหน้าสมุด แบ่งช่วงโดยไม่ต้องใช้กล่อง
+ * หัวบทแบบ Living Atelier Monograph: เลขหน้า Newsreader italic ขนาดใหญ่ (`01`–`05`)
+ * คู่กับชื่อหัวข้อและเส้นแบ่งสีแดงชาด (vermilion rule) ที่วาดตัวเองเมื่อเลื่อนเข้าจอ
+ * ไม่ซ้อนป้ายหรือคำอธิบายหลายชั้นก่อนเนื้อหา เพื่อให้สแกนโครงสร้างหน้าได้ทันที
  */
 export default function Section({ id, intro, children }: Props) {
   const headingId = `${id}-heading`;
   const index = SECTIONS.findIndex((s) => s.id === id);
   const title = SECTIONS[index].label;
+  const folio = String(index + 1).padStart(2, "0");
 
   return (
-    <section id={id} aria-labelledby={headingId} className="border-t border-rule py-12 md:py-16 xl:py-24">
+    <section id={id} aria-labelledby={headingId} className="border-t border-rule py-16 md:py-24 xl:py-32">
       <div className="page-container">
-        <header className="relative mb-12">
-          {/* เลขหน้าอยู่ที่ขอบกระดาษเป็นลำดับบท ส่วนการนำทางใช้เมนูหลัก */}
-          <div
-            aria-hidden="true"
-            className="absolute -top-6 right-[calc(100%+var(--margin-line-gap)+1.25rem)] hidden flex-col items-center text-margin xl:flex print:hidden"
-          >
-            <span className="mb-3 type-caption font-serif italic text-ink-muted">page</span>
-            <span className="relative type-headline italic tabular-nums">
-              {String(index + 1).padStart(2, "0")}
-              <svg
-                viewBox="0 0 100 60"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute -inset-x-3.5 -inset-y-1.5 h-[calc(100%+0.75rem)] w-[calc(100%+1.75rem)] overflow-visible"
-              >
-                <path
-                  d="M30 6C70 0 98 14 94 34C90 54 40 60 14 48C-4 38 4 12 40 6"
-                  pathLength={1}
-                  strokeWidth={3}
-                  className="heading-scribble"
-                />
-              </svg>
+        <header className="relative mb-12 xl:mb-16">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 md:gap-x-6">
+            {/* เลขบทตกแต่งแบบสิ่งพิมพ์: ซ่อนจาก screen reader เพราะการนำทางอ่านจาก heading */}
+            <span aria-hidden="true" className="type-display font-serif italic text-margin tabular-nums select-none">
+              {folio}
             </span>
+            <h2 id={headingId} className="type-headline text-ink outline-none">
+              {title}
+            </h2>
           </div>
-          {/* w-fit: เส้นขีดใต้ยาวเท่าชื่อหัวข้อ */}
-          <h2 id={headingId} className="relative w-fit type-headline text-ink outline-none">
-            {title}
-            {/* เส้นปากกาแดงขีดใต้หัวข้อแบบมือขีด วาดตัวเองตอนเลื่อนมาเห็น (heading-scribble ใน index.css)
-                non-scaling-stroke: เส้นหนาเท่ากันทุกหัวข้อแม้ svg ถูกยืดตามความยาวชื่อ */}
+
+          {/* เส้นแบ่งบทสีแดงชาด (vermilion rule) กวาดยาวตามหัวข้อ ทับบนเส้นราง rule บาง ๆ */}
+          <div aria-hidden="true" className="relative mt-4 h-1 w-full">
+            <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-rule" />
             <svg
-              aria-hidden="true"
-              viewBox="0 0 200 12"
+              viewBox="0 0 1000 4"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full overflow-visible"
+              className="pointer-events-none relative block h-1 w-full overflow-visible"
             >
               <path
-                d="M2 8C40 3 78 11 118 6s62-2 80 1"
+                d="M0 2 L1000 2"
                 pathLength={1}
-                strokeWidth={2.5}
+                strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
                 className="heading-scribble"
               />
             </svg>
-          </h2>
-          {intro && <p className="mt-3 max-w-measure-lead type-lead text-ink-muted">{intro}</p>}
+          </div>
+
+          {intro && <p className="mt-4 max-w-measure-lead type-lead text-ink-muted">{intro}</p>}
         </header>
         {children}
       </div>

@@ -40,17 +40,18 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {toast && (
             // จางเข้าด้วย CSS (fade-in) ไม่ใช่ initial ของ framer-motion: chunk โหลดไม่ได้ ข้อความต้องยังเห็น
-            // toast ลอยเหนือหน้า จึงมีเงา shadow-overlay ตามกติกาเงาของระบบ (ของที่วางราบบนกระดาษไม่มีเงา)
-            // หน้าตาเป็นโน้ตติดเทปเอียงนิดหนึ่ง ชุดเดียวกับรูปติดเทปใน hero (rotate เป็น property แยก ไม่ชนกับ transform ของ framer)
+            // toast ลอยเหนือหน้า จึงใช้ rounded-panel + shadow-overlay + surface-sheen พร้อมเทปกาวโน้ตเอียงนิดหนึ่ง
             <m.p
               key={toast.id}
               initial={{ y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              className="fade-in relative flex -rotate-2 items-center gap-2 rounded-card border border-rule bg-surface px-4 pt-4 pb-3 type-small text-ink shadow-overlay"
+              className="fade-in surface-sheen relative flex -rotate-2 items-center gap-2.5 rounded-panel border border-rule bg-surface/95 px-5 pt-4 pb-3.5 type-small text-ink shadow-overlay backdrop-blur-md"
             >
               <span aria-hidden="true" className="photo-tape" />
-              <CheckIcon className="size-4 text-pen" />
+              <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-tag bg-glow text-pen">
+                <CheckIcon className="size-3.5" />
+              </span>
               {toast.message}
             </m.p>
           )}
