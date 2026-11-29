@@ -62,7 +62,6 @@ export default function ContactSection() {
           <p className="flex items-center gap-1.5 type-small text-ink-muted">
             <MapPinIcon className="size-4 shrink-0 text-margin" />
             <span>{profile.location}</span>
-            <span aria-hidden="true" className="hidden xl:inline">· {profile.focus}</span>
           </p>
         </div>
 
