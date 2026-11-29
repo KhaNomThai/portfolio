@@ -7,7 +7,7 @@ import { ArrowUpIcon } from "./icons";
  * ปุ่มกลับบนสุดพร้อมวงแหวนบอกว่าอ่านถึงไหนแล้ว
  * วงแหวนเติมด้วย CSS scroll timeline (ring-progress ใน index.css) ไม่มี JS ต่อเฟรม และไม่ดึง framer-motion เข้า chunk แรก
  * browser ที่ไม่มี scroll timeline (Firefox) เห็นแค่ปุ่มกับเส้นราง
- * พื้นวงกลมวาดใน SVG เดียวกับวงแหวน ศูนย์กลางจึงตรงกันเสมอ
+ * ใช้กรอบ rounded-panel + shadow-overlay ให้เข้าชุดกับ floating surface อื่นของระบบ
  */
 export default function BackToTop() {
   const [shown, setShown] = useState(false);
@@ -27,16 +27,15 @@ export default function BackToTop() {
       // goTo ตัวเดียวกับ "Back to top" ใน ⌘K: เลื่อน (smooth ตาม CSS ยกเว้น reduced motion) แล้วย้าย focus ไปที่ชื่อใน hero
       onClick={() => goTo(TOP_ID)}
       aria-label="Back to top"
-      // visibility อยู่ใน transition: ตอนซ่อนยังเห็นจนจางเสร็จ แล้วจึงกดหรือ focus ไม่ได้ (การเลื่อนขึ้นตอนโผล่เป็น motion-safe: กฎ reduce ใน index.css ตัดแค่ animation ไม่ตัด transition)
-      className={`group fixed bottom-6 z-[60] hidden size-11 items-center justify-center rounded-control transition-[opacity,translate,visibility,scale] duration-(--duration-base) ease-out motion-safe:active:scale-[0.97] right-8 min-[86rem]:flex print:hidden ${
+      // visibility อยู่ใน transition: ตอนซ่อนยังเห็นจนจางเสร็จ แล้วจึงกดหรือ focus ไม่ได้
+      className={`surface-sheen group fixed bottom-6 right-8 z-[60] hidden size-11 items-center justify-center rounded-panel border border-stroke bg-surface shadow-overlay transition-[opacity,translate,visibility,scale,border-color] duration-(--duration-base) ease-out hover:border-pen motion-safe:active:scale-[0.97] min-[86rem]:flex print:hidden ${
         shown ? "opacity-100" : "invisible opacity-0 motion-safe:translate-y-2"
       }`}
     >
-      {/* หมุน -90° ให้เส้นเริ่มที่ 12 นาฬิกา; ขอบ stroke (3:1) ทำหน้าที่ขอบ control จึงไม่ต้องมีเงา */}
-      <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 size-full -rotate-90">
-        <circle cx="22" cy="22" r="21" fill="var(--color-surface)" stroke="var(--color-stroke)" />
-        <circle cx="22" cy="22" r="18" fill="none" stroke="var(--color-rule)" strokeWidth={2} />
-        <circle cx="22" cy="22" r="18" pathLength={1} className="ring-progress" />
+      {/* หมุน -90° ให้เส้นเริ่มที่ 12 นาฬิกา วางในกรอบ rounded-panel */}
+      <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 size-full -rotate-90 p-1">
+        <circle cx="22" cy="22" r="17" fill="none" stroke="var(--color-rule)" strokeWidth={2} />
+        <circle cx="22" cy="22" r="17" pathLength={1} className="ring-progress" />
       </svg>
       <ArrowUpIcon className="relative size-4 text-pen transition-transform duration-(--duration-fast) ease-out motion-safe:group-hover:-translate-y-0.5" />
     </button>

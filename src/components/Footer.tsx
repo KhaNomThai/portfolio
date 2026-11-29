@@ -1,45 +1,69 @@
 import { TOP_ID } from "../config/sections";
-import { goTo } from "../lib/route";
 import { profile, repoUrl } from "../data";
 import { linkProps } from "../lib/links";
 import { PALETTE_SHORTCUT } from "../lib/platform";
+import { goTo } from "../lib/route";
 import { useInViewOnce } from "../lib/useInViewOnce";
+import Logo from "./Logo";
 import NewTabHint from "./NewTabHint";
+import { ArrowUpIcon } from "./icons";
 
+/**
+ * ท้ายหน้าแบบ colophon ของสิ่งพิมพ์: รวมลายเซ็นหมึก เครื่องหมาย Serif K. ข้อมูลลิขสิทธิ์
+ * ลิงก์ซอร์สโค้ด ปุ่มเปิด Command Palette และปุ่มกลับด้านบนบนจอเล็ก
+ */
 export default function Footer({ onOpenPalette }: { onOpenPalette: () => void }) {
   return (
-    <footer className="border-t border-rule print:hidden">
-      <div className="page-container flex flex-col gap-3 py-8 type-small text-ink-muted md:flex-row md:items-center md:justify-between">
-        <div>
-          <Signature />
-          <p>
-            © {new Date().getFullYear()} {profile.name}
-          </p>
+    <footer className="border-t border-rule bg-surface/40 print:hidden">
+      <div className="page-container py-10 md:py-12">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          {/* ส่วนลายเซ็นและข้อมูล colophon ด้านซ้าย: วาง Logo คู่ลายเซ็นด้วยเส้นคั่นบางเพื่อให้สมดุลตั้งแต่ก่อนลายเซ็นวาดจบ */}
+          <div className="grid gap-3">
+            <div className="flex items-center gap-3">
+              <Logo className="size-6 shrink-0 text-ink" />
+              <span aria-hidden="true" className="h-5 w-px bg-rule" />
+              <Signature />
+            </div>
+            <div className="grid gap-1 type-small text-ink-muted">
+              <p className="text-ink">
+                © {new Date().getFullYear()} {profile.name}
+              </p>
+              <p>
+                Built with React, TypeScript, Tailwind CSS and Framer Motion.{" "}
+                {/* ลิงก์กลางประโยค: ขีดเส้นใต้เสมอ ไม่บอกด้วยสีอย่างเดียว (axe: link-in-text-block) */}
+                <a
+                  {...linkProps(repoUrl)}
+                  className="text-pen underline underline-offset-3 transition-colors duration-(--duration-fast) hover:text-pen-hover"
+                >
+                  Source code
+                  <NewTabHint href={repoUrl} />
+                </a>
+              </p>
+            </div>
+          </div>
+
+          {/* เครื่องมือลัดด้านขวา: keycap เปิด palette และปุ่มกลับขึ้นบนสำหรับจอที่ซ่อน BackToTop ลอย */}
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              className="hidden min-h-11 items-center gap-2.5 rounded-control border border-stroke bg-surface px-3.5 py-2 type-small text-ink-muted transition-colors duration-(--duration-fast) hover:border-pen hover:text-ink md:inline-flex"
+            >
+              <span>Quick actions</span>
+              <kbd className="rounded-tag border border-rule bg-surface-alt px-2 py-0.5 type-caption text-ink">
+                {PALETTE_SHORTCUT}
+              </kbd>
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(TOP_ID)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-control type-label text-pen underline underline-offset-3 transition-colors duration-(--duration-fast) hover:text-pen-hover min-[86rem]:hidden"
+            >
+              <ArrowUpIcon className="size-4" />
+              Back to top
+            </button>
+          </div>
         </div>
-        <p>
-          Built with React, TypeScript, Tailwind CSS and Framer Motion.{" "}
-          {/* ลิงก์กลางประโยค: ขีดเส้นใต้เสมอ ไม่บอกด้วยสีอย่างเดียว (axe: link-in-text-block) */}
-          <a
-            {...linkProps(repoUrl)}
-            className="text-pen underline underline-offset-3 transition-colors duration-(--duration-fast) hover:text-pen-hover"
-          >
-            Source code
-            <NewTabHint href={repoUrl} />
-          </a>
-        </p>
-        <button
-          type="button"
-          onClick={onOpenPalette}
-          className="hidden min-h-11 items-center gap-2 rounded-control text-left transition-colors duration-(--duration-fast) hover:text-ink md:inline-flex"
-        >
-          Press
-          <kbd className="rounded-tag border border-stroke px-1.5 py-0.5 type-caption text-ink">{PALETTE_SHORTCUT}</kbd>
-          for quick actions
-        </button>
-        <button type="button" onClick={() => goTo(TOP_ID)}
-          className="min-h-11 self-start rounded-control type-label text-pen underline underline-offset-3 min-[86rem]:hidden">
-          Back to top
-        </button>
       </div>
     </footer>
   );
@@ -76,7 +100,7 @@ function Signature() {
       aria-hidden="true"
       viewBox="0 0 240 70"
       data-seen={seen ? "" : undefined}
-      className="mb-1 w-36 text-ink"
+      className="w-36 text-ink"
     >
       {SIGNATURE.map(([d, delay, duration]) => (
         <path
