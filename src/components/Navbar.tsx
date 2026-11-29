@@ -72,11 +72,13 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
   };
 
   return (
-    // ตอนเลื่อน: กระจกฝ้า (paper โปร่งแสง + blur) เนื้อหาที่เลื่อนผ่านใต้ navbar ยังเห็นเป็นเงาจาง ๆ แต่ไม่แย่งสายตาจากเมนู
+    // ด้านบนสุดโปร่งให้เห็นกราฟและ Aurora หลัง Hero พอเลื่อนลงจึงลอยเป็นแถบกระจกฝ้า (floating dock) บนจอ lg+ และเต็มความกว้างบนจอเล็ก
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-(--duration-base) print:hidden ${
-        solid ? "border-rule bg-glass backdrop-blur-md backdrop-saturate-150" : "border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[margin,background-color,border-color,box-shadow,border-radius] duration-(--duration-base) ease-out motion-reduce:transition-none lg:mx-auto lg:max-w-page lg:border print:hidden ${
+        solid
+          ? "border-rule bg-glass shadow-elevated backdrop-blur-md backdrop-saturate-150 lg:mt-3 lg:rounded-panel"
+          : "border-transparent"
       }`}
     >
       <div className="page-container flex h-(--nav-height) items-center justify-between gap-3">
@@ -94,7 +96,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
                 <a
                   href={`#${id}`}
                   aria-current={active === id ? "true" : undefined}
-                  className="relative flex min-h-11 items-center rounded-control px-3 type-small text-ink-muted transition-colors duration-(--duration-fast) hover:text-ink aria-[current=true]:text-ink"
+                  className="relative flex min-h-11 items-center rounded-control px-3 type-small font-medium text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface-alt/50 hover:text-ink aria-[current=true]:bg-surface-alt/70 aria-[current=true]:font-semibold aria-[current=true]:text-ink"
                 >
                   {label}
                   {/* เส้นปากกาลายมือ (nav-scribble ใน index.css): ชี้แล้ววาดสี pen ส่วน section ที่กำลังอ่านค้างเส้นสีแดงไว้ */}
@@ -112,9 +114,20 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={onOpenPalette} aria-keyshortcuts="Meta+K Control+K" className={ICON_BUTTON}>
-            <SearchIcon className="size-5" />
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-keyshortcuts="Meta+K Control+K"
+            className={`${ICON_BUTTON} md:w-auto md:gap-2 md:border md:border-rule md:bg-surface/75 md:px-2.5 md:hover:border-stroke`}
+          >
+            <SearchIcon className="size-5 md:size-4" />
+            <kbd
+              aria-hidden="true"
+              className="hidden rounded-tag border border-rule bg-surface-alt/80 px-1.5 py-0.5 type-caption font-semibold text-ink-muted md:inline-block"
+            >
+              {PALETTE_SHORTCUT}
+            </kbd>
             <span className="sr-only">Search and quick actions ({PALETTE_SHORTCUT})</span>
           </button>
           {/* toggle button: aria-pressed บอกสถานะ ส่วนชื่อปุ่มคงที่ ("Dark theme") ตามแนวทาง WAI-ARIA */}
@@ -125,7 +138,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
           <a
             href={CV_URL}
             download={CV_FILENAME}
-            className="ml-2 hidden h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift hover:bg-pen-hover sm:inline-flex"
+            className="ml-1.5 hidden h-11 items-center gap-2 rounded-control bg-pen px-4 type-label text-on-pen btn-lift hover:bg-pen-hover sm:inline-flex"
           >
             <DownloadIcon className="size-4" />
             Resume
