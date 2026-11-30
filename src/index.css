@@ -1070,6 +1070,90 @@ html[data-blueprint] body {
 }
 /* === /Search interaction === */
 
+/* === Ambient decoration === */
+/* ของตกแต่งพื้นหลังประจำบท (SectionAmbient) และวงหมึกกระดาษ (PaperInkDrop):
+   วางระดับความทึบต่ำเพื่อคงคอนทราสต์ข้อความ >= 4.5:1 ทั้งโหมดสว่าง/มืด และชัดเจนขึ้นเมื่อเปิดโหมดพิมพ์เขียว */
+.ambient-motif {
+  opacity: 0.42;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+[data-theme="dark"] .ambient-motif {
+  opacity: 0.34;
+}
+html[data-blueprint] .ambient-motif {
+  opacity: 0.72;
+}
+
+/* ค่าเริ่มต้นแสดงเส้นครบ (stroke-dashoffset: 0) เพื่อไม่ให้ค้างซ่อนบน Firefox หรือเบราว์เซอร์ที่ไม่รองรับ view() */
+.ambient-draw {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+
+@keyframes ambient-drift-y {
+  from {
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* เล่นเฉพาะเบราว์เซอร์ที่รองรับ CSS scroll-driven animation และไม่ได้เปิดลดการเคลื่อนไหว */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ambient-draw {
+      animation: draw-stroke linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .ambient-drift {
+      animation: ambient-drift-y linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+/* วงหมึกปากกาน้ำเงินเมื่อคลิกพื้นที่ว่างบนกระดาษ: ใช้ GPU transform3d + opacity เล่นครั้งเดียว 480ms แล้วหยุด */
+.paper-ink-drop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-pen);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-pen) 16%, transparent) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  display: none;
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .paper-ink-drop {
+    display: block;
+  }
+}
+.paper-ink-drop[data-active] {
+  animation: paper-ink-ripple 480ms var(--ease-out) forwards;
+}
+@keyframes paper-ink-ripple {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(var(--drop-x, -9999px), var(--drop-y, -9999px), 0) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drop-x, -9999px), var(--drop-y, -9999px), 0) scale(1.45);
+  }
+}
+/* === /Ambient decoration === */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1122,6 +1206,18 @@ html[data-blueprint] body {
     background-size: 100% 100%;
     color: var(--color-on-marker);
   }
+  /* Ambient decoration */
+  .ambient-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .ambient-drift {
+    animation: none !important;
+    transform: none !important;
+  }
+  .paper-ink-drop {
+    display: none !important;
+  }
 }
 
 @media print {
@@ -1148,6 +1244,11 @@ html[data-blueprint] body {
   .hero-aurora,
   .scroll-progress-bar,
   .pointer-aura {
+    display: none !important;
+  }
+  /* Ambient decoration */
+  .ambient-layer,
+  .paper-ink-drop {
     display: none !important;
   }
   .paper-grain {
