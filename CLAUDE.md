@@ -82,14 +82,18 @@ npm run shots         # จับ screenshot หน้า demo ของโป�
   1. รัน `npm run check:tokens`
   2. เปิดดูใน browser pane ด้วย `.claude/launch.json` (`dev`) ทั้งโหมดสว่างและมืด และที่ความกว้างมือถือ
 - โหมดมืดเปลี่ยนค่า token เองตาม `data-theme` บน `<html>` ไม่ต้องเขียน `dark:` ถ้าไม่จำเป็นจริง
-- คอมโพเนนต์บรรยากาศใหม่ของ v2:
+- คอมโพเนนต์บรรยากาศของ Living Atelier Monograph:
   - `src/components/NeuralManifoldCanvas.tsx`: แคนวาส HTML5 2D แสดงกลุ่มดาวข้อมูลใน Hero โหลดแบบ lazy เฉพาะเดสก์ท็อป `lg+` (`min-width: 64rem`) เมื่อ idle (`requestIdleCallback` / `setTimeout 150ms`), หยุด `rAF` เมื่อหลุด viewport หรือซ่อนแท็บ (`IntersectionObserver` + `visibilitychange`), คืน buffer เมื่อ unmount และวาดเฟรมนิ่งเดียวใต้ `prefers-reduced-motion: reduce`
   - `src/components/PointerAura.tsx`: แสงออร่าตามเคอร์เซอร์ด้วย GPU `translate3d` เฉพาะ `(pointer: fine) and (prefers-reduced-motion: no-preference)` หยุด `rAF` ทันทีเมื่อความเร็ว < `0.05px` และซ่อนเมื่อสลับแท็บหรือหลุดโฟกัส
-- กติกาประสิทธิภาพและ UX ของ v2 (ห้ามถอยหลัง):
+  - `src/components/SectionAmbient.tsx`: ของตกแต่งพื้นหลัง Inline SVG ประจำบท `01`–`05` (`projects`, `experience`, `skills`, `education`, `contact`) ผ่าน `<Section>` ใช้ `animation-timeline: view()` ใน `src/index.css`
+  - `src/components/PaperInkDrop.tsx`: วงหมึกปากกาสี `pen` เมื่อคลิกพื้นที่ว่างบนกระดาษ (`480ms --ease-out`) เฉพาะ `(pointer: fine) and (prefers-reduced-motion: no-preference)` ด้วย pool `<span>` คงที่ 2 ตัว
+- กติกาประสิทธิภาพและ UX (ห้ามถอยหลัง):
   - **ห้ามใช้ SVG `<feTurbulence>` filter เต็มหน้า**: `.paper-grain` ใช้ CSS radial gradient (`glow-warm`) ล้วน เพื่อไม่ให้มือถือเสียเวลา software rasterization จน Mobile Lighthouse ตก
   - **คง `NeuralManifoldCanvas` ไว้เฉพาะเดสก์ท็อป `lg+` เมื่อ idle**: ไม่โหลดบนมือถือ/แท็บเล็ต เพื่อรักษา Mobile TBT/LCP และไม่ให้กลุ่มโหนดทับตัวอักษร
   - **ห้าม import `@fontsource-variable/newsreader/opsz-italic.css` แบบ eager ใน `src/main.tsx`**: จะบังคับโหลด `.woff2` เพิ่ม ~147 KB บนมือถือและกระทบ LCP (เลขบทตกแต่ง `01`–`05` ใช้ฟอนต์ upright ที่ preload อยู่แล้ว)
   - **ปุ่มหลักคงตำแหน่งนิ่งและใช้ GPU เท่านั้น**: CTA หลักใช้ `btn-lift btn-sheen` (และ `dl-icon-slide` สำหรับไอคอนดาวน์โหลด) โดยไม่ทำ layout transition หรือ magnetic drift ที่เลื่อนเป้ากดหนีเมาส์; `Navbar` ใช้ `lg:translate-y-3` แทน `lg:mt-3`
+  - **กติกาของตกแต่งพื้นหลัง (`SectionAmbient` / `PaperInkDrop`)**: วางได้ไม่เกิน 2 ชิ้นต่อบท (`HeroSection` งดวางเพิ่ม, `Experience` งดวางขอบซ้ายเพื่อไม่ชน `✓`), ห้ามมี infinite loop, ห้ามใช้สี `marker` กับของตกแต่งพื้นหลัง, ห้ามใส่ตัวเลข/แกน/กราฟปลอม, ต้องใส่ `aria-hidden="true"`, `pointer-events-none`, `print:hidden` และตั้งค่าเริ่มต้น `stroke-dashoffset: 0` นอก `@supports (animation-timeline: view())` เพื่อให้เบราว์เซอร์ที่ไม่รองรับและ `prefers-reduced-motion: reduce` เห็นเส้นครบในสภาพนิ่ง; `PaperInkDrop` ต้องยกเว้นลิงก์ ปุ่ม การ์ด และข้อความที่กำลังลากเลือก (`window.getSelection()?.isCollapsed === false`)
+  - **กติกา Search morph และ `/` shortcut (`CommandPalette.tsx`, `App.tsx`)**: ใช้ WAAPI FLIP morph (`dialog.animate`) เฉพาะเมื่อปุ่มต้นทางมองเห็นจริงใน viewport และไม่ได้เปิดทับ `<dialog data-project-page>` ส่วนคีย์ลัด `⌘K` / `/` หรือหน้า Explore ใช้ Index Card Pull แทนเพื่อไม่ให้ชน `startViewTransition`; โฟกัสช่องค้นหาทันที 0ms, ปิดแบบ synchronous ก่อน `command.run()`, คง `role="status"` ใน DOM ตลอดเวลา, และไม่ดัก `/` ขณะโฟกัสอยู่ใน `input, textarea, select, [contenteditable]` หรือมี `dialog[data-aux-dialog][open]` เปิดอยู่
 - ถ้าเปลี่ยนฟอนต์หรือไฟล์ฟอนต์ ต้องคำนวณ `size-adjust` ของฟอนต์สำรองใน `tokens.css` ใหม่ และแก้ชื่อไฟล์ใน `preloadFonts` ของ `vite.config.ts` ไม่อย่างนั้นหน้าจะกระโดดตอนฟอนต์โหลด (CLS) โดยที่ lint/build ยังผ่าน
 - logo คือ **Serif K.** (`design/logo/k-serif*.svg`) กติกาการใช้อยู่ในหัวข้อ Logo ของ DESIGN_SYSTEM.md ห้ามลบ `design/logo/k-serif.svg` เพราะ `npm run og` และ `npm run cv` อ่านไฟล์นี้
 - `design/logo/` เก็บไฟล์ต้นฉบับของ logo เท่านั้น ไม่ได้ถูก build เข้าเว็บ
