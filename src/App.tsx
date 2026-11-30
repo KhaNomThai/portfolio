@@ -4,6 +4,7 @@ import CommandPalette from "./components/CommandPalette";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
+import PaperInkDrop from "./components/PaperInkDrop";
 import PointerAura from "./components/PointerAura";
 import ToastProvider from "./components/Toast";
 import { projects } from "./data";
@@ -72,6 +73,7 @@ export default function App() {
               Skip to content
             </a>
             <PointerAura />
+            <PaperInkDrop />
             <div aria-hidden="true" className="scroll-progress-bar print:hidden" />
             {/* เส้น margin สีแดงของหน้าสมุด: อยู่เหนือ navbar (z สูงกว่า) เส้นจึงต่อกันตลอดหน้า และไม่รับการคลิก */}
             <div aria-hidden="true" className="margin-line z-[60] print:hidden" />
