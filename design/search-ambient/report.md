@@ -128,11 +128,11 @@
 
 ## 6. Merge Commit & คำสั่ง Revert (อัปเดตหลัง Phase 6)
 
-- **Merge Commit บน `main`**: `<PENDING_PHASE_6_MERGE_COMMIT_HASH>` *(จะบันทึกหลัง merge `feat/search-and-ambient` เข้า `main` เมื่อเจ้าของอนุมัติ)*
+- **Merge Commit บน `main`**: `9dce3afada45a730b9ecf1eeb6fe0f8366262fdf` (`9dce3af`, สร้างจาก `git merge --no-ff feat/search-and-ambient`)
 - **คำสั่ง Revert หากต้องการย้อนกลับหลัง push `main`**:
 
 ```bash
-git checkout main && git revert -m 1 <PENDING_PHASE_6_MERGE_COMMIT_HASH> && git push origin main
+git checkout main && git revert -m 1 9dce3afada45a730b9ecf1eeb6fe0f8366262fdf && git push origin main
 ```
 
 ---
