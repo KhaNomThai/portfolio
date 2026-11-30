@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SECTIONS, type SectionId } from "../config/sections";
+import SectionAmbient from "./SectionAmbient";
 
 type Props = {
   id: SectionId;
@@ -20,7 +21,8 @@ export default function Section({ id, intro, children }: Props) {
   const folio = String(index + 1).padStart(2, "0");
 
   return (
-    <section id={id} aria-labelledby={headingId} className="border-t border-rule py-16 md:py-24 xl:py-32">
+    <section id={id} aria-labelledby={headingId} className="relative isolate overflow-x-clip border-t border-rule py-16 md:py-24 xl:py-32">
+      <SectionAmbient sectionId={id} />
       <div className="page-container">
         <header className="relative mb-12 xl:mb-16">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 md:gap-x-6">

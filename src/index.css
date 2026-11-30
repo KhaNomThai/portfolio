@@ -1003,9 +1003,174 @@ html[data-blueprint] body {
   }
 }
 
+/* === Search interaction === */
+/* แคปซูลค้นหาใน navbar: จางลงตอนเปิด command palette เพื่อไม่ให้ปุ่มซ้อนอยู่หลังฉากโปร่งแสง */
+@utility search-capsule {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-palette-open] {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+/* ไอคอนแว่นขยายในแคปซูลค้นหา: เอียงและขยายเบา ๆ ตอนชี้หรือโฟกัสเมื่อไม่ได้ลด motion */
+@utility search-lens-icon {
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    rotate var(--duration-base) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .search-capsule:hover & {
+      color: var(--color-pen);
+      rotate: -12deg;
+      scale: 1.1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .search-capsule:focus-visible & {
+      color: var(--color-pen);
+      rotate: -12deg;
+      scale: 1.1;
+    }
+  }
+}
+
+/* เส้น margin สีแดงชาดใต้หัวช่องค้นหา: วาดจากซ้ายไปขวาครั้งเดียวเมื่อเปิดบัตรดัชนี */
+@utility search-margin-rule {
+  transform-origin: left;
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-palette][open] & {
+      animation: grow-x var(--duration-slow) var(--ease-out) both;
+    }
+  }
+}
+
+/* รายการคำสั่งตอนเปิดครั้งแรก: ไหลขึ้นตามลำดับ (--i) เฉพาะตอนเปิดและไม่ได้พิมพ์ค้นหา */
+@utility search-item-in {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-palette][open] & {
+      animation: search-item-in var(--duration-base) var(--ease-out) calc(var(--i, 0) * 18ms) both;
+    }
+  }
+}
+@keyframes search-item-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ภาพวาดลายเส้นตอนค้นหาไม่พบ: วาดครั้งเดียวด้วยจังหวะปากกา (pathLength="1") */
+@utility search-empty-stroke {
+  stroke-dasharray: 1 2;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw-stroke var(--duration-slow) var(--ease-out) both;
+  }
+}
+/* === /Search interaction === */
+
+/* === Ambient decoration === */
+/* ของตกแต่งพื้นหลังประจำบท (SectionAmbient) และวงหมึกกระดาษ (PaperInkDrop):
+   วางระดับความทึบต่ำเพื่อคงคอนทราสต์ข้อความ >= 4.5:1 ทั้งโหมดสว่าง/มืด และชัดเจนขึ้นเมื่อเปิดโหมดพิมพ์เขียว */
+.ambient-motif {
+  opacity: 0.42;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+[data-theme="dark"] .ambient-motif {
+  opacity: 0.34;
+}
+html[data-blueprint] .ambient-motif {
+  opacity: 0.72;
+}
+
+/* ค่าเริ่มต้นแสดงเส้นครบ (stroke-dashoffset: 0) เพื่อไม่ให้ค้างซ่อนบน Firefox หรือเบราว์เซอร์ที่ไม่รองรับ view() */
+.ambient-draw {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+
+@keyframes ambient-drift-y {
+  from {
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* เล่นเฉพาะเบราว์เซอร์ที่รองรับ CSS scroll-driven animation และไม่ได้เปิดลดการเคลื่อนไหว */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ambient-draw {
+      animation: draw-stroke linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .ambient-drift {
+      animation: ambient-drift-y linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+/* วงหมึกปากกาน้ำเงินเมื่อคลิกพื้นที่ว่างบนกระดาษ: ใช้ GPU transform3d + opacity เล่นครั้งเดียว 480ms แล้วหยุด */
+.paper-ink-drop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-pen);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-pen) 16%, transparent) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  display: none;
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .paper-ink-drop {
+    display: block;
+  }
+}
+.paper-ink-drop[data-active] {
+  animation: paper-ink-ripple 480ms var(--ease-out) forwards;
+}
+@keyframes paper-ink-ripple {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(var(--drop-x, -9999px), var(--drop-y, -9999px), 0) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drop-x, -9999px), var(--drop-y, -9999px), 0) scale(1.45);
+  }
+}
+/* === /Ambient decoration === */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  /* Search interaction */
+  .search-capsule[data-palette-open] {
+    opacity: 1;
+  }
+  .search-lens-icon {
+    rotate: none !important;
+    scale: none !important;
+    transition-property: color !important;
+  }
+  .search-margin-rule,
+  .search-item-in,
+  .search-empty-stroke {
+    animation: none !important;
   }
   /* ปุ่มยังเปลี่ยนสีตอนชี้ แต่ไม่ขยับ ไม่ยุบ ไม่มี sheen และหมึกเต็มปุ่มทันทีแทนการไหล */
   .btn-lift,
@@ -1041,6 +1206,18 @@ html[data-blueprint] body {
     background-size: 100% 100%;
     color: var(--color-on-marker);
   }
+  /* Ambient decoration */
+  .ambient-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .ambient-drift {
+    animation: none !important;
+    transform: none !important;
+  }
+  .paper-ink-drop {
+    display: none !important;
+  }
 }
 
 @media print {
@@ -1067,6 +1244,11 @@ html[data-blueprint] body {
   .hero-aurora,
   .scroll-progress-bar,
   .pointer-aura {
+    display: none !important;
+  }
+  /* Ambient decoration */
+  .ambient-layer,
+  .paper-ink-drop {
     display: none !important;
   }
   .paper-grain {

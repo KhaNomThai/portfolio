@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { SECTIONS, TOP_ID } from "../config/sections";
 import { profile } from "../data";
 import { CV_FILENAME, CV_URL } from "../lib/cv";
@@ -16,7 +16,15 @@ const SPY_IDS = [TOP_ID, ...SECTIONS.map((s) => s.id)];
 const ICON_BUTTON_BASE =
   "btn-icon flex size-11 shrink-0 items-center justify-center text-ink-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-ink";
 
-export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
+export default function Navbar({
+  onOpenPalette,
+  paletteOpen = false,
+  searchTriggerRef,
+}: {
+  onOpenPalette: (trigger?: HTMLElement | null) => void;
+  paletteOpen?: boolean;
+  searchTriggerRef?: RefObject<HTMLButtonElement | null>;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -120,12 +128,14 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
         <div className="flex items-center gap-1.5">
           {/* ปุ่ม Command Palette: มือถือเป็นปุ่มไอคอน 44px จอ md ขึ้นไปเป็นแคปซูลค้นหาพร้อมแป้นคีย์ลัดแบบ tactile (ยังคงพื้นที่กด 44px ด้วย ::after) */}
           <button
+            ref={searchTriggerRef}
             type="button"
-            onClick={onOpenPalette}
-            aria-keyshortcuts="Meta+K Control+K"
-            className="group relative flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) hover:bg-surface-alt/70 hover:text-ink md:h-10 md:w-auto md:gap-2.5 md:border md:border-rule md:bg-surface/85 md:pl-3.5 md:pr-2 md:hover:border-pen/50 md:hover:bg-surface md:hover:shadow-elevated after:absolute after:inset-x-0 after:top-1/2 after:h-(--target-min) after:-translate-y-1/2"
+            onClick={(e) => onOpenPalette(e.currentTarget)}
+            aria-keyshortcuts="Meta+K Control+K Slash"
+            data-palette-open={paletteOpen ? "" : undefined}
+            className="search-capsule group relative flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,border-color,box-shadow,opacity] duration-(--duration-fast) hover:bg-surface-alt/70 hover:text-ink md:h-10 md:w-auto md:gap-2.5 md:border md:border-rule md:bg-surface/85 md:pl-3.5 md:pr-2 md:hover:border-pen/50 md:hover:bg-surface md:hover:shadow-elevated after:absolute after:inset-x-0 after:top-1/2 after:h-(--target-min) after:-translate-y-1/2"
           >
-            <SearchIcon className="size-5 text-ink-muted transition-colors duration-(--duration-fast) group-hover:text-pen md:size-4" />
+            <SearchIcon className="search-lens-icon size-5 text-ink-muted group-hover:text-pen md:size-4" />
             <span aria-hidden="true" className="hidden type-small text-ink-muted transition-colors duration-(--duration-fast) group-hover:text-ink md:inline">
               Search…
             </span>

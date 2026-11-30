@@ -348,3 +348,58 @@ test("Back จากผลกรองคืน focus ไปยังปุ่�
   await expect(page).toHaveURL(/#skills$/);
   await expect(filter).toBeFocused();
 });
+
+test("กด / เปิด Command Palette ได้ทั้งหน้าแรกและ Explore โดยไม่แย่งพิมพ์ในช่องกรอก", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("body").press("/");
+  const palette = page.getByRole("dialog", { name: "Command menu" });
+  const search = page.getByRole("combobox", { name: "Search commands" });
+  await expect(palette).toBeVisible();
+  await expect(search).toBeFocused();
+  await search.press("/");
+  await expect(search).toHaveValue("/");
+  await page.keyboard.press("Escape");
+  await expect(palette).toHaveCount(0);
+
+  await page.goto("/projects/katang");
+  await expect(page.locator("#project-page-title")).toBeFocused();
+  await page.keyboard.press("/");
+  await expect(palette).toBeVisible();
+  await expect(search).toBeFocused();
+});
+
+test("Command Palette ไฮไลต์คำค้น ประกาศจำนวนผลลัพธ์ และล้างค่าจากหน้าว่างได้", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("body").press("/");
+  const palette = page.getByRole("dialog", { name: "Command menu" });
+  const search = page.getByRole("combobox", { name: "Search commands" });
+  const status = palette.getByRole("status");
+
+  await search.fill("pytorch");
+  await expect(status).toHaveText("1 result for “pytorch”.");
+  const mark = palette.getByRole("option", { name: /Filter projects by PyTorch/ }).locator("mark");
+  await expect(mark).toHaveText(/pytorch/i);
+  await expect(mark).toHaveClass(/bg-marker/);
+  await expect(mark).toHaveClass(/text-on-marker/);
+
+  await search.fill("zzznomatchxyz");
+  await expect(status).toContainText("No results for “zzznomatchxyz”.");
+  const clear = palette.getByRole("button", { name: "Clear search" });
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+});
+
+test("SectionAmbient ซ่อนจาก screen reader มีไม่เกิน 2 ชิ้นต่อบท และไม่ล้นแนวนอน", async ({ page }) => {
+  await page.goto("/");
+  for (const id of ["projects", "experience", "skills", "education", "contact"]) {
+    const layer = page.locator(`#${id} .ambient-layer`);
+    await expect(layer).toHaveCount(1);
+    await expect(layer).toHaveAttribute("aria-hidden", "true");
+    await expect(layer).toHaveCSS("pointer-events", "none");
+    expect(await page.locator(`#${id} .ambient-motif`).count()).toBeLessThanOrEqual(2);
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
