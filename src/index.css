@@ -1003,9 +1003,90 @@ html[data-blueprint] body {
   }
 }
 
+/* === Search interaction === */
+/* แคปซูลค้นหาใน navbar: จางลงตอนเปิด command palette เพื่อไม่ให้ปุ่มซ้อนอยู่หลังฉากโปร่งแสง */
+@utility search-capsule {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-palette-open] {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+/* ไอคอนแว่นขยายในแคปซูลค้นหา: เอียงและขยายเบา ๆ ตอนชี้หรือโฟกัสเมื่อไม่ได้ลด motion */
+@utility search-lens-icon {
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    rotate var(--duration-base) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .search-capsule:hover & {
+      color: var(--color-pen);
+      rotate: -12deg;
+      scale: 1.1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .search-capsule:focus-visible & {
+      color: var(--color-pen);
+      rotate: -12deg;
+      scale: 1.1;
+    }
+  }
+}
+
+/* เส้น margin สีแดงชาดใต้หัวช่องค้นหา: วาดจากซ้ายไปขวาครั้งเดียวเมื่อเปิดบัตรดัชนี */
+@utility search-margin-rule {
+  transform-origin: left;
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-palette][open] & {
+      animation: grow-x var(--duration-slow) var(--ease-out) both;
+    }
+  }
+}
+
+/* รายการคำสั่งตอนเปิดครั้งแรก: ไหลขึ้นตามลำดับ (--i) เฉพาะตอนเปิดและไม่ได้พิมพ์ค้นหา */
+@utility search-item-in {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-palette][open] & {
+      animation: search-item-in var(--duration-base) var(--ease-out) calc(var(--i, 0) * 18ms) both;
+    }
+  }
+}
+@keyframes search-item-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ภาพวาดลายเส้นตอนค้นหาไม่พบ: วาดครั้งเดียวด้วยจังหวะปากกา (pathLength="1") */
+@utility search-empty-stroke {
+  stroke-dasharray: 1 2;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw-stroke var(--duration-slow) var(--ease-out) both;
+  }
+}
+/* === /Search interaction === */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  /* Search interaction */
+  .search-capsule[data-palette-open] {
+    opacity: 1;
+  }
+  .search-lens-icon {
+    rotate: none !important;
+    scale: none !important;
+    transition-property: color !important;
+  }
+  .search-margin-rule,
+  .search-item-in,
+  .search-empty-stroke {
+    animation: none !important;
   }
   /* ปุ่มยังเปลี่ยนสีตอนชี้ แต่ไม่ขยับ ไม่ยุบ ไม่มี sheen และหมึกเต็มปุ่มทันทีแทนการไหล */
   .btn-lift,

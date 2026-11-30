@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import BackToTop from "./components/BackToTop";
 import CommandPalette from "./components/CommandPalette";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -29,6 +29,8 @@ export default function App() {
   // หลังโหลดแล้วคง dialog ไว้ให้ layout effect ปิดและคืน focus ตอนกลับหน้าแรก
   if (isProject && !visitedProject) setVisitedProject(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const paletteOriginRef = useRef<HTMLElement | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const projectFilter = useMemo(() => ({ tag, setTag }), [tag]);
 
@@ -41,12 +43,26 @@ export default function App() {
     if (homeReady) document.getElementById("site-fallback")?.remove();
   }, [homeReady]);
 
-  // ⌘K (Mac) / Ctrl+K เปิด-ปิด command palette จากที่ไหนก็ได้
+  // ⌘K / Ctrl+K เปิด-ปิด และ / เปิด command palette จากที่ไหนก็ได้ (ยกเว้นขณะกรอกฟอร์มหรือมี dialog เสริมเปิดอยู่)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!e.repeat && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen((open) => !open);
+        setPaletteOpen((open) => {
+          if (!open) paletteOriginRef.current = searchTriggerRef.current;
+          return !open;
+        });
+        return;
+      }
+      if (!e.repeat && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const target = e.target;
+        if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) {
+          return;
+        }
+        if (document.querySelector("dialog[data-aux-dialog][open]")) return;
+        e.preventDefault();
+        paletteOriginRef.current = searchTriggerRef.current;
+        setPaletteOpen(true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -57,7 +73,10 @@ export default function App() {
     };
   }, []);
 
-  const openPalette = () => setPaletteOpen(true);
+  const openPalette = (trigger?: HTMLElement | null) => {
+    paletteOriginRef.current = trigger ?? searchTriggerRef.current;
+    setPaletteOpen(true);
+  };
 
   return (
     <ToastProvider>
@@ -76,7 +95,7 @@ export default function App() {
             {/* เส้น margin สีแดงของหน้าสมุด: อยู่เหนือ navbar (z สูงกว่า) เส้นจึงต่อกันตลอดหน้า และไม่รับการคลิก */}
             <div aria-hidden="true" className="margin-line z-[60] print:hidden" />
 
-            <Navbar onOpenPalette={openPalette} />
+            <Navbar onOpenPalette={(el) => openPalette(el)} paletteOpen={paletteOpen} searchTriggerRef={searchTriggerRef} />
             <main id="main" tabIndex={-1} className="flex-1 outline-none">
               <ErrorBoundary>
                 <HeroSection />
@@ -97,7 +116,7 @@ export default function App() {
                 <ContactSection />
               </ErrorBoundary>
             </main>
-            <Footer onOpenPalette={openPalette} />
+            <Footer onOpenPalette={(el) => openPalette(el)} />
 
             <BackToTop />
           </>}
@@ -119,7 +138,7 @@ export default function App() {
               </Suspense>
             </ErrorBoundary>
           )}
-          <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+          <CommandPalette open={paletteOpen} triggerRef={paletteOriginRef} onClose={() => setPaletteOpen(false)} />
         </div>
       </ProjectFilterContext.Provider>
     </ToastProvider>
