@@ -12,7 +12,7 @@ import { ArrowUpIcon } from "./icons";
  * ท้ายหน้าแบบ colophon ของสิ่งพิมพ์: รวมลายเซ็นหมึก เครื่องหมาย Serif K. ข้อมูลลิขสิทธิ์
  * ลิงก์ซอร์สโค้ด ปุ่มเปิด Command Palette และปุ่มกลับด้านบนบนจอเล็ก
  */
-export default function Footer({ onOpenPalette }: { onOpenPalette: () => void }) {
+export default function Footer({ onOpenPalette }: { onOpenPalette: (trigger?: HTMLElement | null) => void }) {
   return (
     <footer className="border-t border-rule bg-surface/40 print:hidden">
       <div className="page-container py-10 md:py-12">
@@ -46,7 +46,7 @@ export default function Footer({ onOpenPalette }: { onOpenPalette: () => void })
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={onOpenPalette}
+              onClick={(e) => onOpenPalette(e.currentTarget)}
               className="hidden min-h-11 items-center gap-2.5 rounded-control border border-stroke bg-surface px-3.5 py-2 type-small text-ink-muted transition-colors duration-(--duration-fast) hover:border-pen hover:text-ink md:inline-flex"
             >
               <span>Quick actions</span>
