@@ -1053,8 +1053,11 @@ export const leadership: TimelineItem[] = [
       "Represent Computer Engineering students at faculty meetings and university events as the main link between students and faculty.",
       "Plan and run workshops, meetings and student-development programs for the department.",
       "Coordinate academic affairs and student activities to build a stronger department community.",
+      // ข้อความตามเกียรติบัตรของคณะวิศวกรรมศาสตร์ มศว (14 ธ.ค. 2026 งานครบรอบสถาปนาคณะปีที่ 34)
+      "Recognized by the Faculty of Engineering as a volunteer student for service to the faculty and university (2026).",
     ],
     marks: ["main link between students and faculty"],
+    href: "https://drive.google.com/file/d/1LdrbqKMS7XL6Z3GWTb6Caz3WysTndPC9/view?usp=sharing",
   },
   {
     id: "robotics-teaching-assistant",
