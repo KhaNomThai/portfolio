@@ -215,12 +215,15 @@ export const cvKeyResults: CvKeyResult[] = [
  * ใบเซอร์ KBTG ใช้ทั้งปุ่ม Certificate ของ KaTang บนเว็บและบรรทัด Honors ใน CV: แก้ที่นี่ที่เดียว
  * หน้าใบเขียนว่า participation แต่ออกให้เฉพาะ 30 ทีมที่เข้ารอบ (เจ้าของยืนยัน 24 พ.ย. 2026) จึงเป็นหลักฐานของ Top 30 ได้
  */
+/** เกียรติบัตรนิสิตจิตอาสาของคณะวิศวกรรมศาสตร์ มศว: ใช้ทั้งปุ่มของ Student Leader บนเว็บและบรรทัด Honors ใน CV */
+const volunteerCertificateUrl = "https://drive.google.com/file/d/1LdrbqKMS7XL6Z3GWTb6Caz3WysTndPC9/view?usp=sharing";
 const kbtgCertificateUrl = "https://drive.google.com/file/d/1_93IYZy9KmuzqPNg7Yx0ouo7hRR3b6MF/view?usp=sharing";
 
-/** หัวข้อ Honors ใน CV 2 หน้า (certifications ต่อท้ายให้เอง): ผลงานแข่งที่มีหลักฐานใน projects เท่านั้น ใส่ href = บรรทัดนั้นกดไปดูหลักฐานได้ */
+/** หัวข้อ Honors ใน CV 2 หน้า (certifications ต่อท้ายให้เอง): ผลงานแข่งหรือเกียรติบัตรที่มีหลักฐานเท่านั้น ใส่ href = บรรทัดนั้นกดไปดูหลักฐานได้ */
 export const cvHonors: { text: string; href?: string }[] = [
   { text: "Top 30, KBTG KAMPUS Hackathon 2026 (KaTang Cash-flow Co-pilot)", href: kbtgCertificateUrl },
   { text: "Top 24, NTT DATA Digital Innovation Challenge 2026 (WELLYNC)" },
+  { text: "Volunteer Service Recognition, Faculty of Engineering, SWU (2026)", href: volunteerCertificateUrl },
 ];
 
 /**
@@ -1057,7 +1060,7 @@ export const leadership: TimelineItem[] = [
       "Recognized by the Faculty of Engineering as a volunteer student for service to the faculty and university (2026).",
     ],
     marks: ["main link between students and faculty"],
-    href: "https://drive.google.com/file/d/1LdrbqKMS7XL6Z3GWTb6Caz3WysTndPC9/view?usp=sharing",
+    href: volunteerCertificateUrl,
   },
   {
     id: "robotics-teaching-assistant",
