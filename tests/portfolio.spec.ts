@@ -52,7 +52,7 @@ test("Escape คืนโฟกัสให้การ์ดที่เปิ�
   await card.press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { level: 1 })).toBeFocused();
-  await expect(dialog.locator("header").getByRole("link", { name: /Demo with sample budgets/ })).toBeVisible();
+  await expect(dialog.locator("header").getByRole("link", { name: /Live demo/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(card).toBeFocused();

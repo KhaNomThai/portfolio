@@ -374,7 +374,7 @@ export const projects: Project[] = [
     },
     links: [
       {
-        kind: "demo", href: "https://kkatang.vercel.app/", label: "Demo with sample budgets",
+        kind: "demo", href: "https://kkatang.vercel.app/",
         note: "The browser demo moves no money. The spending forecast and Monte Carlo simulation run in a separate Python prototype.",
       },
       { kind: "code", href: "https://github.com/Panupong-xD/KBTG-Hackathon" },
@@ -423,7 +423,7 @@ export const projects: Project[] = [
     },
     links: [
       {
-        kind: "demo", href: "https://ntt-data-zeta.vercel.app", label: "Demo with rule-based responses",
+        kind: "demo", href: "https://ntt-data-zeta.vercel.app",
         note: "The browser demo uses synthetic patient data. The repository includes the AWS backend and the Amazon Bedrock agent.",
       },
       { kind: "code", href: "https://github.com/Panupong-xD/NTT-Data" },
